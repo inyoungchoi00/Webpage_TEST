@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 | 2026 GS Field Forum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: var(--gray-100); }
+
+    /* ---- 관리자 레이아웃 ---- */
+    .admin-layout { display: flex; min-height: 100vh; padding-top: 0; }
+    .admin-sidebar {
+      width: 260px;
+      background: var(--primary-dark);
+      color: white;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-logo .badge-text {
+      font-size: 0.7rem;
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .sidebar-logo .logo-title { font-size: 1rem; font-weight: 800; }
+    .sidebar-logo .logo-sub { font-size: 0.75rem; opacity: 0.6; margin-top: 2px; }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .sidebar-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      padding: 12px 10px 6px;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.75);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+    .sidebar-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    .sidebar-link.active { background: var(--accent); color: white; }
+    .sidebar-link i { width: 18px; text-align: center; }
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-footer .admin-info { font-size: 0.8125rem; opacity: 0.6; margin-bottom: 8px; }
+    .admin-main {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .admin-topbar {
+      background: white;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-topbar h1 { font-size: 1.125rem; font-weight: 800; color: var(--primary-dark); }
+    .admin-content { padding: 32px; flex: 1; }
+
+    /* ---- 로그인 ---- */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+    }
+    .login-box {
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-box .login-logo { text-align: center; margin-bottom: 32px; }
+    .login-box .login-logo .badge-2025 {
+      background: var(--primary);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .login-box .login-logo h2 { font-size: 1.375rem; font-weight: 800; color: var(--primary-dark); }
+    .login-box .login-logo p { font-size: 0.875rem; color: var(--gray-500); margin-top: 4px; }
+
+    /* ---- 대시보드 카드 ---- */
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .dash-stat {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .dash-stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.375rem;
+      flex-shrink: 0;
+    }
+    .dash-stat-icon.blue { background: rgba(26,58,110,0.1); }
+    .dash-stat-icon.gold { background: rgba(200,146,42,0.1); }
+    .dash-stat-icon.green { background: rgba(39,174,96,0.1); }
+    .dash-stat-icon.red { background: rgba(231,76,60,0.1); }
+    .dash-stat-num { font-size: 1.875rem; font-weight: 900; color: var(--primary-dark); line-height: 1; margin-bottom: 4px; }
+    .dash-stat-lbl { font-size: 0.8125rem; color: var(--gray-500); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .admin-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .admin-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-card-header h3 { font-size: 1rem; font-weight: 700; color: var(--primary-dark); }
+    .admin-card-body { padding: 20px; }
+
+    /* ---- 분반 현황 ---- */
+    .session-stat-grid { display: flex; flex-direction: column; gap: 16px; }
+    .session-stat-item {
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .session-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .session-stat-name { font-weight: 700; font-size: 0.9375rem; color: var(--primary-dark); }
+    .session-stat-nums { font-size: 0.875rem; color: var(--gray-600); }
+
+    /* ---- 폼 패널 ---- */
+    .admin-panel { background: white; border-radius: 14px; border: 1px solid var(--gray-200); }
+    .panel-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-header h2 { font-size: 1.125rem; font-weight: 700; color: var(--primary-dark); }
+    .panel-body { padding: 24px; }
+
+    /* ---- 테이블 ---- */
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { background: var(--gray-100); padding: 10px 14px; text-align: left; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--gray-500); border-bottom: 1px solid var(--gray-200); white-space: nowrap; }
+    .admin-table td { padding: 10px 14px; font-size: 0.875rem; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: var(--gray-100); }
+
+    /* ---- 스코어 시각화 ---- */
+    .score-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-stars { color: #f39c12; font-size: 0.875rem; }
+    .score-num { font-weight: 700; font-size: 1rem; }
+
+    /* ---- 페이지 섹션 ---- */
+    .admin-page { display: none; }
+    .admin-page.active { display: block; }
+
+    /* ---- 반응형 ---- */
+    @media (max-width: 1024px) {
+      .dashboard-stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main { margin-left: 0; }
+      .admin-content { padding: 20px 16px; }
+      .dashboard-stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ---- 설정 토글 ---- */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      display: inline-block;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--gray-300);
+      border-radius: 26px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      height: 20px; width: 20px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* 인라인 수정 */
+    .inline-edit {
+      cursor: text;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      transition: border-color 0.2s, background 0.2s;
+      min-width: 80px;
+    }
+    .inline-edit:hover { background: var(--gray-100); border-color: var(--gray-300); }
+    .inline-edit:focus { outline: none; background: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,110,0.1); }
+    .inline-edit::after { content: ' ✏️'; font-size: 0.7em; opacity: 0.4; }
+    .inline-edit:focus::after { content: ''; }
+    code { background: var(--gray-100); padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.875em; }
+
+    .survey-score-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+    .survey-score-label { min-width: 20px; text-align: right; font-size: 0.8125rem; color: var(--gray-600); }
+    .survey-score-prog { flex: 1; height: 14px; background: var(--gray-200); border-radius: 7px; overflow: hidden; }
+    .survey-score-fill { height: 100%; border-radius: 7px; background: var(--primary); transition: width 0.5s; }
+    .survey-score-cnt { min-width: 24px; font-size: 0.8125rem; color: var(--gray-600); }
+  </style>
+</head>
+<body>
+
+  <!-- 로그인 화면 -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="badge-2025">2026</div>
+        <h2>관리자 로그인</h2>
+        <p>GS Field Forum 관리자 전용 페이지입니다.</p>
+      </div>
+
+      <form onsubmit="doLogin();return false;">
+      <div class="form-group">
+        <label class="form-label">아이디</label>
+        <input type="text" id="login-id" class="form-control" placeholder="관리자 아이디" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">비밀번호</label>
+        <input type="password" id="login-pw" class="form-control" placeholder="비밀번호" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block mt-3">
+        <i class="fas fa-sign-in-alt"></i> 로그인
+      </button>
+      <div class="text-center mt-2">
+        <a href="index.html" class="text-muted text-sm">← 사이트로 돌아가기</a>
+      </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 관리자 대시보드 -->
+  <div id="admin-screen" style="display:none">
+    <div class="admin-layout">
+      <!-- 사이드바 -->
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <div class="sidebar-logo">
+          <div class="badge-text">ADMIN</div>
+          <div class="logo-title">GS Field Forum</div>
+          <div class="logo-sub">관리자 대시보드</div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-title">메인</div>
+          <button class="sidebar-link active" onclick="goPage('dashboard', this)">
+            <i class="fas fa-tachometer-alt"></i> 대시보드
+          </button>
+          <div class="sidebar-section-title">콘텐츠 관리</div>
+          <button class="sidebar-link" onclick="goPage('programs', this)">
+            <i class="fas fa-list-alt"></i> 프로그램 관리
+          </button>
+          <button class="sidebar-link" onclick="goPage('sessions', this)">
+            <i class="fas fa-users"></i> 분반 관리
+          </button>
+          <button class="sidebar-link" onclick="goPage('notices', this)">
+            <i class="fas fa-bullhorn"></i> 공지사항 관리
+          </button>
+          <div class="sidebar-section-title">신청 현황</div>
+          <button class="sidebar-link" onclick="goPage('registrations', this)">
+            <i class="fas fa-clipboard-list"></i> 분반 신청 현황
+          </button>
+          <div class="sidebar-section-title">만족도 조사</div>
+          <button class="sidebar-link" onclick="goPage('survey-results', this)">
+            <i class="fas fa-chart-bar"></i> 설문 결과
+          </button>
+          <div class="sidebar-section-title">설정</div>
+          <button class="sidebar-link" onclick="goPage('settings', this)">
+            <i class="fas fa-cog"></i> 사이트 설정
+          </button>
+          <button class="sidebar-link" onclick="goPage('participants', this)">
+            <i class="fas fa-user-friends"></i> 참가자 관리
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="admin-info" id="admin-info-text">admin 님</div>
+          <button class="btn btn-gray btn-sm" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> 로그아웃</button>
+          <a href="index.html" class="btn btn-gray btn-sm mt-1" style="display:flex;align-items:center;gap:4px"><i class="fas fa-home"></i> 사이트 보기</a>
+        </div>
+      </aside>
+
+      <!-- 메인 컨텐츠 -->
+      <div class="admin-main">
+        <div class="admin-topbar">
+          <h1 id="page-title">대시보드</h1>
+          <div class="d-flex align-center gap-2">
+            <span class="text-sm text-muted" id="topbar-date"></span>
+          </div>
+        </div>
+
+        <div class="admin-content">
+
+          <!-- ========== 대시보드 ========== -->
+          <div class="admin-page active" id="page-dashboard">
+            <div class="dashboard-stats" id="dash-stats">
+              <div class="dash-stat">
+                <div class="dash-stat-icon blue">🎯</div>
+                <div><div class="dash-stat-num" id="d-programs">-</div><div class="dash-stat-lbl">전체 프로그램</div></div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-icon gold">📝</div>
+                <div><div class="dash-stat-num" id="d-regs">-</div><div class="dash-stat-lbl">총 신청 건수</div></div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-icon green">⭐</div>
+                <div><div class="dash-stat-num" id="d-surveys">-</div><div class="dash-stat-lbl">만족도 응답 수</div></div>
+              </div>
+              <div class="dash-stat">
+                <div class="dash-stat-icon red">👥</div>
+                <div><div class="dash-stat-num" id="d-participants">-</div><div class="dash-stat-lbl">참가 대상자</div></div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="admin-card">
+                <div class="admin-card-header">
+                  <h3>분반별 신청 현황</h3>
+                  <a href="#" onclick="goPage('registrations', document.querySelector('[onclick*=registrations]'))" class="text-sm text-primary">전체 보기 →</a>
+                </div>
+                <div class="admin-card-body">
+                  <div class="session-stat-grid" id="dash-session-stats"></div>
+                </div>
+              </div>
+              <div class="admin-card">
+                <div class="admin-card-header"><h3>만족도 조사 현황</h3></div>
+                <div class="admin-card-body">
+                  <canvas id="survey-chart" style="max-height:260px"></canvas>
+                  <div id="dash-survey-list" style="margin-top:16px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 프로그램 관리 ========== -->
+          <div class="admin-page" id="page-programs">
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>프로그램 관리</h2>
+                <button class="btn btn-primary btn-sm" onclick="openProgramModal()">
+                  <i class="fas fa-plus"></i> 프로그램 추가
+                </button>
+              </div>
+              <div class="panel-body">
+                <div id="programs-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="programs-table" style="display:none">
+                    <thead>
+                      <tr>
+                        <th>프로그램명</th><th>날짜</th><th>시간</th><th>장소</th><th>유형</th><th>설문</th><th>관리</th>
+                      </tr>
+                    </thead>
+                    <tbody id="programs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 분반 관리 ========== -->
+          <div class="admin-page" id="page-sessions">
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>분반 관리</h2>
+                <button class="btn btn-primary btn-sm" onclick="openSessionModal()">
+                  <i class="fas fa-plus"></i> 분반 추가
+                </button>
+              </div>
+              <div class="panel-body">
+                <div id="sessions-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="sessions-table" style="display:none">
+                    <thead>
+                      <tr><th>분반명</th><th>날짜</th><th>시간</th><th>장소</th><th>정원</th><th>신청</th><th>상태</th><th>관리</th></tr>
+                    </thead>
+                    <tbody id="sessions-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 공지사항 관리 ========== -->
+          <div class="admin-page" id="page-notices">
+            <!-- 빠른 추가 박스 -->
+            <div class="admin-panel" style="margin-bottom:20px">
+              <div class="panel-header">
+                <h2>빠른 공지 작성</h2>
+                <span class="text-xs text-muted">자주 사용하는 공지사항을 빠르게 추가합니다.</span>
+              </div>
+              <div class="panel-body">
+                <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:flex-start">
+                  <div>
+                    <input type="text" id="quick-notice-title" class="form-control" placeholder="공지 제목을 입력하세요" style="margin-bottom:8px">
+                    <textarea id="quick-notice-content" class="form-control" style="min-height:80px" placeholder="공지 내용 (선택사항)"></textarea>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem">
+                      <input type="checkbox" id="quick-pinned"> 상단 고정
+                    </label>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem">
+                      <input type="checkbox" id="quick-published" checked> 즉시 게시
+                    </label>
+                    <button class="btn btn-primary" onclick="quickAddNotice()">
+                      <i class="fas fa-plus"></i> 추가
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 공지 목록 -->
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>공지사항 목록</h2>
+                <button class="btn btn-success btn-sm" onclick="openNoticeModal()">
+                  <i class="fas fa-plus"></i> 상세 추가
+                </button>
+              </div>
+              <div class="panel-body">
+                <div id="notices-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="notices-table" style="display:none">
+                    <thead>
+                      <tr><th>제목</th><th>내용 미리보기</th><th>고정</th><th>게시</th><th>등록일</th><th>관리</th></tr>
+                    </thead>
+                    <tbody id="notices-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 분반 신청 현황 ========== -->
+          <div class="admin-page" id="page-registrations">
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>분반 신청 현황</h2>
+                <button class="btn btn-success btn-sm" onclick="downloadRegsCSV()">
+                  <i class="fas fa-download"></i> CSV 다운로드
+                </button>
+              </div>
+              <div class="panel-body">
+                <!-- 요약 -->
+                <div id="reg-summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px"></div>
+                <!-- 필터 -->
+                <div class="d-flex align-center gap-2 mb-3" style="flex-wrap:wrap">
+                  <select id="reg-filter-session" class="form-control" style="max-width:220px" onchange="filterRegs()">
+                    <option value="">전체 분반</option>
+                  </select>
+                  <input type="text" id="reg-search" class="form-control" style="max-width:200px" placeholder="이름/사번 검색" oninput="filterRegs()">
+                </div>
+                <div id="regs-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="regs-table" style="display:none">
+                    <thead>
+                      <tr><th>#</th><th>사번</th><th>이름</th><th>부서</th><th>신청 분반</th><th>상태</th><th>신청일시</th></tr>
+                    </thead>
+                    <tbody id="regs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 설문 결과 ========== -->
+          <div class="admin-page" id="page-survey-results">
+            <!-- 문항 관리 패널 -->
+            <div class="admin-panel" style="margin-bottom:20px">
+              <div class="panel-header">
+                <h2>📝 설문 문항 관리</h2>
+                <button class="btn btn-primary btn-sm" onclick="openQuestionModal()">
+                  <i class="fas fa-plus"></i> 문항 추가
+                </button>
+              </div>
+              <div class="panel-body">
+                <p class="text-sm text-muted" style="margin-bottom:16px">
+                  문항을 추가·수정·삭제할 수 있습니다. <strong>척도(scale)</strong> 문항은 7점 척도로 고정됩니다.
+                  <code>field_key</code>는 데이터 저장 컬럼명입니다 (score, best_point, improvement, additional_comment).
+                </p>
+                <div id="questions-loading" class="text-center" style="padding:24px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="questions-table" style="display:none">
+                    <thead>
+                      <tr><th>순서</th><th>문항 내용</th><th>유형</th><th>field_key</th><th>필수</th><th>활성</th><th>관리</th></tr>
+                    </thead>
+                    <tbody id="questions-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <!-- 결과 분석 패널 -->
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>📊 만족도 조사 결과</h2>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-success btn-sm" onclick="downloadSurveyExcel()">
+                    <i class="fas fa-file-excel"></i> Raw Data 엑셀 다운로드
+                  </button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="survey-results-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div id="survey-results-content"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 사이트 설정 ========== -->
+          <div class="admin-page" id="page-settings">
+            <div class="admin-panel">
+              <div class="panel-header"><h2>사이트 설정</h2></div>
+              <div class="panel-body" id="settings-body">
+                <div class="text-center" style="padding:40px"><div class="spinner"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 참가자 관리 ========== -->
+          <div class="admin-page" id="page-participants">
+            <!-- 일괄 등록 -->
+            <div class="admin-panel" style="margin-bottom:20px">
+              <div class="panel-header">
+                <h2>참가자 일괄 등록</h2>
+                <span class="text-xs text-muted">사번,이름,부서,이메일 형식으로 붙여넣으세요 (한 줄에 1명)</span>
+              </div>
+              <div class="panel-body">
+                <div class="alert alert-info" style="margin-bottom:16px">
+                  <span class="alert-icon">ℹ️</span>
+                  <div><strong>형식:</strong> <code>사번,이름,부서,이메일</code> (부서·이메일 생략 가능)<br>
+                  예) <code>20240011,홍길동,전략기획팀,hong@company.com</code></div>
+                </div>
+                <textarea id="bulk-paste" class="form-control" style="min-height:120px;font-family:monospace;font-size:0.875rem" placeholder="20240011,홍길동,전략기획팀,hong@company.com&#10;20240012,김철수,마케팅팀&#10;20240013,이영희"></textarea>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn btn-primary" onclick="bulkAddParticipants()">
+                    <i class="fas fa-upload"></i> 일괄 등록
+                  </button>
+                  <button class="btn btn-gray" onclick="document.getElementById('bulk-paste').value=''">
+                    <i class="fas fa-eraser"></i> 초기화
+                  </button>
+                </div>
+                <div id="bulk-result" style="margin-top:12px"></div>
+              </div>
+            </div>
+            <!-- 목록 -->
+            <div class="admin-panel">
+              <div class="panel-header">
+                <h2>참가자 관리</h2>
+                <div class="d-flex gap-1">
+                  <input type="text" id="parts-search" class="form-control" style="max-width:180px" placeholder="이름/사번 검색" oninput="filterParts()">
+                  <button class="btn btn-primary btn-sm" onclick="openParticipantModal()"><i class="fas fa-plus"></i> 개별 추가</button>
+                  <button class="btn btn-success btn-sm" onclick="downloadParticipantsCSV()"><i class="fas fa-download"></i> CSV</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div id="parts-loading" class="text-center" style="padding:40px"><div class="spinner"></div></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table" id="parts-table" style="display:none">
+                    <thead><tr><th>사번</th><th>이름</th><th>부서</th><th>이메일</th><th>상태</th><th>관리</th></tr></thead>
+                    <tbody id="parts-tbody"></tbody>
+                  </table>
+                </div>
+                <div style="margin-top:8px;font-size:0.8125rem;color:var(--gray-500)" id="parts-count"></div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- admin-content end -->
+      </div><!-- admin-main end -->
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="js/common.js"></script>
+  <script>
+  // ============================================================
+  // 로그인
+  // ============================================================
+  // 폼 onsubmit으로 처리하므로 별도 keydown 핸들러 불필요
+  function doLogin() {
+    const id = document.getElementById('login-id').value;
+    const pw = document.getElementById('login-pw').value;
+    if (Auth.login(id, pw)) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'block';
+      document.getElementById('admin-info-text').textContent = id + ' 님';
+      document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('ko-KR');
+      loadDashboard();
+    } else {
+      showToast('아이디 또는 비밀번호가 올바르지 않습니다.', 'error');
+    }
+  }
+  function doLogout() {
+    Auth.logout();
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('admin-screen').style.display = 'none';
+  }
+  if (Auth.isLoggedIn()) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('ko-KR');
+    loadDashboard();
+  }
+
+  // ============================================================
+  // 페이지 전환
+  // ============================================================
+  const pageTitles = {
+    dashboard: '대시보드', programs: '프로그램 관리', sessions: '분반 관리',
+    notices: '공지사항 관리', registrations: '분반 신청 현황',
+    'survey-results': '만족도 조사 결과', settings: '사이트 설정', participants: '참가자 관리'
+  };
+  function goPage(pageId, btn) {
+    document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    if (btn) btn.classList.add('active');
+    document.getElementById('page-title').textContent = pageTitles[pageId] || pageId;
+    const loaders = { programs: loadPrograms, sessions: loadSessions, notices: loadNotices,
+      registrations: loadRegistrations, 'survey-results': loadSurveyResults,
+      settings: loadSettings, participants: loadParticipants };
+    if (loaders[pageId]) loaders[pageId]();
+  }
+
+  // ============================================================
+  // 대시보드
+  // ============================================================
+  let surveyChartInst = null;
+  async function loadDashboard() {
+    try {
+      const [progs, regs, surveys, parts, sessions] = await Promise.all([
+        API.getAll('programs'), API.getAll('registrations'), API.getAll('surveys'),
+        API.getAll('participants'), API.getAll('sessions')
+      ]);
+      document.getElementById('d-programs').textContent = progs.length;
+      document.getElementById('d-regs').textContent = regs.filter(r => r.status === 'confirmed').length;
+      document.getElementById('d-surveys').textContent = surveys.length;
+      document.getElementById('d-participants').textContent = parts.filter(p => p.is_active).length;
+
+      // 분반 신청 현황
+      const sessStats = document.getElementById('dash-session-stats');
+      sessStats.innerHTML = sessions.map(s => {
+        const pct = Math.round((s.current_count / s.capacity) * 100);
+        return `<div class="session-stat-item">
+          <div class="session-stat-top">
+            <span class="session-stat-name">${s.name}</span>
+            <span class="session-stat-nums">${s.current_count}/${s.capacity}명</span>
+          </div>
+          <div class="progress"><div class="progress-bar ${pct>=90?'danger':pct>=70?'warning':'success'}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      // 설문 차트
+      const progSurveyMap = {};
+      progs.forEach(p => { progSurveyMap[p.id] = { title: p.title.substring(0, 20), scores: [] }; });
+      surveys.forEach(s => { if (progSurveyMap[s.program_id]) progSurveyMap[s.program_id].scores.push(s.score); });
+      const labels = [], avgScores = [], counts = [];
+      Object.values(progSurveyMap).forEach(p => {
+        if (p.scores.length > 0) {
+          labels.push(p.title);
+          avgScores.push((p.scores.reduce((a,b)=>a+b,0)/p.scores.length).toFixed(1));
+          counts.push(p.scores.length);
+        }
+      });
+      if (labels.length > 0) {
+        const ctx = document.getElementById('survey-chart').getContext('2d');
+        if (surveyChartInst) surveyChartInst.destroy();
+        surveyChartInst = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels, datasets: [{
+              label: '평균 만족도',
+              data: avgScores,
+              backgroundColor: 'rgba(26,58,110,0.7)',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            scales: { y: { min: 0, max: 7, ticks: { stepSize: 1 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+        document.getElementById('dash-survey-list').innerHTML = labels.map((l,i) =>
+          `<div class="survey-score-bar"><span class="survey-score-label">${avgScores[i]}</span>
+           <div class="survey-score-prog"><div class="survey-score-fill" style="width:${(avgScores[i]/7*100).toFixed(0)}%"></div></div>
+           <span class="survey-score-cnt">(${counts[i]})</span>
+           <span style="font-size:0.75rem;color:var(--gray-500);max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${l}</span>
+           </div>`
+        ).join('');
+      } else {
+        document.getElementById('survey-chart').closest('.admin-card-body').innerHTML = '<p class="text-muted text-center" style="padding:32px">응답 데이터가 없습니다.</p>';
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  // ============================================================
+  // 프로그램 관리
+  // ============================================================
+  let programsList = [];
+  async function loadPrograms() {
+    document.getElementById('programs-loading').classList.remove('hidden');
+    document.getElementById('programs-table').style.display = 'none';
+    try {
+      programsList = await API.getAll('programs', { sort: 'order_num' });
+      renderProgramsTable();
+      document.getElementById('programs-loading').classList.add('hidden');
+      document.getElementById('programs-table').style.display = 'table';
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  const programTypes = { keynote: '기조연설', session: '세션', workshop: '워크숍', panel: '패널토론', networking: '네트워킹' };
+  function renderProgramsTable() {
+    document.getElementById('programs-tbody').innerHTML = programsList.map(p => `
+      <tr>
+        <td style="max-width:200px;font-weight:600">${p.title}</td>
+        <td>${p.date || '-'}</td>
+        <td>${p.start_time || ''} ~ ${p.end_time || ''}</td>
+        <td>${p.location || '-'}</td>
+        <td><span class="badge badge-info">${programTypes[p.program_type] || p.program_type || '-'}</span></td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" ${p.is_survey_open ? 'checked' : ''} onchange="toggleSurvey('${p.id}', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-gray btn-sm" onclick="openProgramModal('${p.id}')"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProgram('${p.id}', '${p.title.replace(/'/g,"\'")}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+  async function toggleSurvey(id, val) {
+    try { await API.patch('programs', id, { is_survey_open: val }); showToast('설문 상태가 변경되었습니다.', 'success'); }
+    catch (e) { showToast('변경 실패', 'error'); }
+  }
+  function openProgramModal(id = null) {
+    const prog = id ? programsList.find(p => p.id === id) : null;
+    const isEdit = !!prog;
+    const formHtml = `
+      <div class="form-group"><label class="form-label">프로그램명 <span class="required">*</span></label>
+        <input type="text" id="pm-title" class="form-control" value="${isEdit ? prog.title : ''}"></div>
+      <div class="form-group"><label class="form-label">소개</label>
+        <textarea id="pm-desc" class="form-control">${isEdit ? prog.description || '' : ''}</textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">날짜</label>
+          <input type="date" id="pm-date" class="form-control" value="${isEdit ? prog.date || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">시작</label>
+          <input type="time" id="pm-start" class="form-control" value="${isEdit ? prog.start_time || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">종료</label>
+          <input type="time" id="pm-end" class="form-control" value="${isEdit ? prog.end_time || '' : ''}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">장소</label>
+          <input type="text" id="pm-loc" class="form-control" value="${isEdit ? prog.location || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">유형</label>
+          <select id="pm-type" class="form-control">
+            ${['keynote','session','workshop','panel','networking'].map(t => `<option value="${t}" ${isEdit && prog.program_type===t?'selected':''}>${programTypes[t]}</option>`).join('')}
+          </select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">연사명</label>
+          <input type="text" id="pm-spname" class="form-control" value="${isEdit ? prog.speaker_name || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">연사 직함</label>
+          <input type="text" id="pm-sptitle" class="form-control" value="${isEdit ? prog.speaker_title || '' : ''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">연사 소개</label>
+        <textarea id="pm-spbio" class="form-control" style="min-height:72px">${isEdit ? prog.speaker_bio || '' : ''}</textarea></div>
+      <div class="form-group"><label class="form-label">이미지 URL</label>
+        <input type="text" id="pm-img" class="form-control" value="${isEdit ? prog.image_url || '' : ''}"></div>
+      <div class="form-group"><label class="form-label">순서</label>
+        <input type="number" id="pm-order" class="form-control" value="${isEdit ? prog.order_num || 0 : 0}"></div>`;
+    createModal(isEdit ? '프로그램 수정' : '프로그램 추가', formHtml, {
+      confirmText: isEdit ? '저장' : '추가',
+      size: 'lg',
+      onConfirm: async () => {
+        const title = document.getElementById('pm-title').value.trim();
+        if (!title) { showToast('프로그램명을 입력하세요.', 'warning'); return; }
+        const data = {
+          title, description: document.getElementById('pm-desc').value,
+          date: document.getElementById('pm-date').value,
+          start_time: document.getElementById('pm-start').value,
+          end_time: document.getElementById('pm-end').value,
+          location: document.getElementById('pm-loc').value,
+          program_type: document.getElementById('pm-type').value,
+          speaker_name: document.getElementById('pm-spname').value,
+          speaker_title: document.getElementById('pm-sptitle').value,
+          speaker_bio: document.getElementById('pm-spbio').value,
+          image_url: document.getElementById('pm-img').value,
+          order_num: parseInt(document.getElementById('pm-order').value) || 0,
+          is_survey_open: isEdit ? prog.is_survey_open : false
+        };
+        try {
+          if (isEdit) await API.put('programs', id, data);
+          else await API.post('programs', data);
+          showToast(isEdit ? '수정되었습니다.' : '추가되었습니다.', 'success');
+          loadPrograms();
+        } catch (e) { showToast('저장 실패', 'error'); }
+      }
+    });
+  }
+  async function deleteProgram(id, title) {
+    createModal('삭제 확인', `<p><strong>${title}</strong> 프로그램을 삭제하시겠습니까?</p>`, {
+      confirmText: '삭제', onConfirm: async () => {
+        try { await API.delete('programs', id); showToast('삭제되었습니다.', 'success'); loadPrograms(); }
+        catch (e) { showToast('삭제 실패', 'error'); }
+      }
+    });
+  }
+
+  // ============================================================
+  // 분반 관리
+  // ============================================================
+  let sessionsList = [];
+  async function loadSessions() {
+    document.getElementById('sessions-loading').classList.remove('hidden');
+    document.getElementById('sessions-table').style.display = 'none';
+    try {
+      sessionsList = await API.getAll('sessions');
+      renderSessionsTable();
+      document.getElementById('sessions-loading').classList.add('hidden');
+      document.getElementById('sessions-table').style.display = 'table';
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  function renderSessionsTable() {
+    document.getElementById('sessions-tbody').innerHTML = sessionsList.map(s => `
+      <tr>
+        <td style="font-weight:600">${s.name}</td>
+        <td>${s.date || '-'}</td>
+        <td>${s.start_time || ''} ~ ${s.end_time || ''}</td>
+        <td>${s.location || '-'}</td>
+        <td>${s.capacity}</td>
+        <td><span class="${s.current_count >= s.capacity ? 'text-danger font-bold' : 'text-success'}">${s.current_count}</span></td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" ${s.is_closed ? 'checked' : ''} onchange="toggleSession('${s.id}', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-gray btn-sm" onclick="openSessionModal('${s.id}')"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSession('${s.id}', '${s.name.replace(/'/g,"\\'")}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+  async function toggleSession(id, val) {
+    try { await API.patch('sessions', id, { is_closed: val }); showToast(val?'마감 처리되었습니다.':'마감 해제되었습니다.', 'success'); }
+    catch (e) { showToast('변경 실패', 'error'); }
+  }
+  function openSessionModal(id = null) {
+    const sess = id ? sessionsList.find(s => s.id === id) : null;
+    const isEdit = !!sess;
+    const formHtml = `
+      <div class="form-group"><label class="form-label">분반명 <span class="required">*</span></label>
+        <input type="text" id="sm-name" class="form-control" value="${isEdit ? sess.name : ''}"></div>
+      <div class="form-group"><label class="form-label">소개</label>
+        <textarea id="sm-desc" class="form-control">${isEdit ? sess.description || '' : ''}</textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">날짜</label>
+          <input type="date" id="sm-date" class="form-control" value="${isEdit ? sess.date || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">시작</label>
+          <input type="time" id="sm-start" class="form-control" value="${isEdit ? sess.start_time || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">종료</label>
+          <input type="time" id="sm-end" class="form-control" value="${isEdit ? sess.end_time || '' : ''}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">장소</label>
+          <input type="text" id="sm-loc" class="form-control" value="${isEdit ? sess.location || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">정원 <span class="required">*</span></label>
+          <input type="number" id="sm-cap" class="form-control" value="${isEdit ? sess.capacity : 50}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">연사명</label>
+          <input type="text" id="sm-spname" class="form-control" value="${isEdit ? sess.speaker_name || '' : ''}"></div>
+        <div class="form-group"><label class="form-label">연사 직함</label>
+          <input type="text" id="sm-sptitle" class="form-control" value="${isEdit ? sess.speaker_title || '' : ''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">취소 허용</label>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+          <label class="toggle-switch"><input type="checkbox" id="sm-cancel" ${isEdit && sess.allow_cancel ? 'checked' : 'checked'}><span class="toggle-slider"></span></label>
+          <span class="text-sm text-muted">참가자 취소 허용</span>
+        </div></div>`;
+    createModal(isEdit ? '분반 수정' : '분반 추가', formHtml, {
+      confirmText: isEdit ? '저장' : '추가', size: 'lg',
+      onConfirm: async () => {
+        const name = document.getElementById('sm-name').value.trim();
+        const cap = parseInt(document.getElementById('sm-cap').value);
+        if (!name) { showToast('분반명을 입력하세요.', 'warning'); return; }
+        const data = {
+          name, description: document.getElementById('sm-desc').value,
+          date: document.getElementById('sm-date').value,
+          start_time: document.getElementById('sm-start').value,
+          end_time: document.getElementById('sm-end').value,
+          location: document.getElementById('sm-loc').value,
+          capacity: cap || 50,
+          current_count: isEdit ? sess.current_count : 0,
+          is_closed: isEdit ? sess.is_closed : false,
+          speaker_name: document.getElementById('sm-spname').value,
+          speaker_title: document.getElementById('sm-sptitle').value,
+          allow_cancel: document.getElementById('sm-cancel').checked
+        };
+        try {
+          if (isEdit) await API.put('sessions', id, data);
+          else await API.post('sessions', data);
+          showToast(isEdit ? '수정되었습니다.' : '추가되었습니다.', 'success');
+          loadSessions();
+        } catch (e) { showToast('저장 실패', 'error'); }
+      }
+    });
+  }
+  async function deleteSession(id, name) {
+    createModal('삭제 확인', `<p><strong>${name}</strong> 분반을 삭제하시겠습니까?</p>`, {
+      confirmText: '삭제', onConfirm: async () => {
+        try { await API.delete('sessions', id); showToast('삭제되었습니다.', 'success'); loadSessions(); }
+        catch (e) { showToast('삭제 실패', 'error'); }
+      }
+    });
+  }
+
+  // ============================================================
+  // 공지사항 관리
+  // ============================================================
+  let noticesList = [];
+  async function loadNotices() {
+    document.getElementById('notices-loading').classList.remove('hidden');
+    document.getElementById('notices-table').style.display = 'none';
+    try {
+      noticesList = await API.getAll('notices');
+      renderNoticesTable();
+      document.getElementById('notices-loading').classList.add('hidden');
+      document.getElementById('notices-table').style.display = 'table';
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  // 빠른 공지 추가
+  async function quickAddNotice() {
+    const title = document.getElementById('quick-notice-title').value.trim();
+    if (!title) { showToast('제목을 입력하세요.', 'warning'); return; }
+    const data = {
+      title,
+      content: document.getElementById('quick-notice-content').value,
+      is_pinned: document.getElementById('quick-pinned').checked,
+      is_published: document.getElementById('quick-published').checked
+    };
+    try {
+      await API.post('notices', data);
+      document.getElementById('quick-notice-title').value = '';
+      document.getElementById('quick-notice-content').value = '';
+      document.getElementById('quick-pinned').checked = false;
+      document.getElementById('quick-published').checked = true;
+      showToast('공지가 추가되었습니다.', 'success');
+      loadNotices();
+    } catch (e) { showToast('추가 실패', 'error'); }
+  }
+
+  function renderNoticesTable() {
+    document.getElementById('notices-tbody').innerHTML = noticesList.length
+    ? noticesList.map(n => `
+      <tr>
+        <td style="font-weight:600;max-width:200px">
+          <div contenteditable="true" class="inline-edit" 
+               onblur="inlineEditNotice('${n.id}', 'title', this.textContent)" 
+               title="클릭하여 직접 수정">${n.title}</div>
+        </td>
+        <td style="max-width:260px;color:var(--gray-500);font-size:0.8125rem">${(n.content||'').substring(0,50)}${(n.content||'').length>50?'...':''}</td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" ${n.is_pinned?'checked':''} onchange="inlineToggleNotice('${n.id}','is_pinned',this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" ${n.is_published?'checked':''} onchange="inlineToggleNotice('${n.id}','is_published',this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td class="text-xs text-muted">${formatDateTime(n.created_at)}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-gray btn-sm" onclick="openNoticeModal('${n.id}')"><i class="fas fa-edit"></i> 수정</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteNotice('${n.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">등록된 공지가 없습니다.</td></tr>';
+  }
+
+  async function inlineEditNotice(id, field, value) {
+    try { await API.patch('notices', id, { [field]: value.trim() }); }
+    catch (e) { showToast('수정 실패', 'error'); }
+  }
+  async function inlineToggleNotice(id, field, value) {
+    try { await API.patch('notices', id, { [field]: value }); showToast('변경되었습니다.', 'success'); }
+    catch (e) { showToast('변경 실패', 'error'); }
+  }
+  function openNoticeModal(id = null) {
+    const notice = id ? noticesList.find(n => n.id === id) : null;
+    const isEdit = !!notice;
+    const formHtml = `
+      <div class="form-group"><label class="form-label">제목 <span class="required">*</span></label>
+        <input type="text" id="nm-title" class="form-control" value="${isEdit ? notice.title : ''}"></div>
+      <div class="form-group"><label class="form-label">내용</label>
+        <textarea id="nm-content" class="form-control" style="min-height:120px">${isEdit ? notice.content || '' : ''}</textarea></div>
+      <div style="display:flex;gap:20px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <label class="toggle-switch"><input type="checkbox" id="nm-pinned" ${isEdit && notice.is_pinned ? 'checked' : ''}><span class="toggle-slider"></span></label>
+          상단 고정
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <label class="toggle-switch"><input type="checkbox" id="nm-pub" ${!isEdit || notice.is_published ? 'checked' : ''}><span class="toggle-slider"></span></label>
+          게시 여부
+        </label>
+      </div>`;
+    createModal(isEdit ? '공지사항 수정' : '공지사항 추가', formHtml, {
+      confirmText: isEdit ? '저장' : '추가',
+      onConfirm: async () => {
+        const title = document.getElementById('nm-title').value.trim();
+        if (!title) { showToast('제목을 입력하세요.', 'warning'); return; }
+        const data = {
+          title, content: document.getElementById('nm-content').value,
+          is_pinned: document.getElementById('nm-pinned').checked,
+          is_published: document.getElementById('nm-pub').checked
+        };
+        try {
+          if (isEdit) await API.put('notices', id, data);
+          else await API.post('notices', data);
+          showToast(isEdit ? '수정되었습니다.' : '추가되었습니다.', 'success');
+          loadNotices();
+        } catch (e) { showToast('저장 실패', 'error'); }
+      }
+    });
+  }
+  async function deleteNotice(id) {
+    createModal('삭제 확인', '<p>이 공지사항을 삭제하시겠습니까?</p>', {
+      confirmText: '삭제', onConfirm: async () => {
+        try { await API.delete('notices', id); showToast('삭제되었습니다.', 'success'); loadNotices(); }
+        catch (e) { showToast('삭제 실패', 'error'); }
+      }
+    });
+  }
+
+  // ============================================================
+  // 분반 신청 현황
+  // ============================================================
+  let regsList = [];
+  let sessionsForFilter = [];
+  async function loadRegistrations() {
+    document.getElementById('regs-loading').classList.remove('hidden');
+    document.getElementById('regs-table').style.display = 'none';
+    try {
+      const [regs, sessions] = await Promise.all([API.getAll('registrations'), API.getAll('sessions')]);
+      regsList = regs;
+      sessionsForFilter = sessions;
+      // 필터 옵션
+      const sel = document.getElementById('reg-filter-session');
+      sel.innerHTML = '<option value="">전체 분반</option>' +
+        sessions.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      // 요약
+      const summary = document.getElementById('reg-summary');
+      summary.innerHTML = sessions.map(s => {
+        const cnt = regs.filter(r => r.session_id === s.id && r.status === 'confirmed').length;
+        const pct = Math.round(cnt / s.capacity * 100);
+        return `<div style="background:white;border-radius:10px;padding:16px;border:1px solid var(--gray-200)">
+          <div style="font-weight:700;font-size:0.875rem;color:var(--primary-dark);margin-bottom:6px">${s.name}</div>
+          <div style="font-size:1.5rem;font-weight:900;color:var(--primary)">${cnt}<span style="font-size:0.875rem;color:var(--gray-400)">/${s.capacity}</span></div>
+          <div class="progress" style="margin-top:6px"><div class="progress-bar ${pct>=90?'danger':pct>=70?'warning':'success'}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      renderRegsTable(regs.filter(r => r.status === 'confirmed'));
+      document.getElementById('regs-loading').classList.add('hidden');
+      document.getElementById('regs-table').style.display = 'table';
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  function filterRegs() {
+    const sessId = document.getElementById('reg-filter-session').value;
+    const search = document.getElementById('reg-search').value.toLowerCase();
+    let filtered = regsList.filter(r => r.status === 'confirmed');
+    if (sessId) filtered = filtered.filter(r => r.session_id === sessId);
+    if (search) filtered = filtered.filter(r =>
+      r.participant_name?.toLowerCase().includes(search) ||
+      r.emp_id?.toLowerCase().includes(search));
+    renderRegsTable(filtered);
+  }
+  function renderRegsTable(regs) {
+    document.getElementById('regs-tbody').innerHTML = regs.length
+      ? regs.map((r, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td>${r.emp_id}</td>
+            <td style="font-weight:600">${r.participant_name}</td>
+            <td>${r.department || '-'}</td>
+            <td>${r.session_name}</td>
+            <td><span class="badge ${r.status==='confirmed'?'badge-success':r.status==='cancelled'?'badge-danger':'badge-warning'}">${r.status==='confirmed'?'확정':'취소됨'}</span></td>
+            <td class="text-xs text-muted">${formatDateTime(r.created_at)}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="7" class="text-center text-muted" style="padding:32px">신청 내역이 없습니다.</td></tr>';
+  }
+  function downloadRegsCSV() {
+    const sessId = document.getElementById('reg-filter-session').value;
+    let filtered = regsList.filter(r => r.status === 'confirmed');
+    if (sessId) filtered = filtered.filter(r => r.session_id === sessId);
+    downloadCSV(filtered.map(r => ({
+      사번: r.emp_id, 이름: r.participant_name, 부서: r.department,
+      신청분반: r.session_name, 상태: r.status, 신청일시: formatDateTime(r.created_at)
+    })), '분반신청현황');
+  }
+
+  // ============================================================
+  // 설문 문항 관리
+  // ============================================================
+  let questionsList = [];
+  async function loadSurveyResults() {
+    // 문항 로드
+    await loadQuestions();
+    // 결과 로드
+    await loadSurveyResultsData();
+  }
+
+  async function loadQuestions() {
+    const loadingEl = document.getElementById('questions-loading');
+    const tableEl = document.getElementById('questions-table');
+    if (!loadingEl) return;
+    loadingEl.classList.remove('hidden');
+    tableEl.style.display = 'none';
+    try {
+      questionsList = await API.getAll('survey_questions');
+      questionsList.sort((a,b) => (a.order_num||0) - (b.order_num||0));
+      renderQuestionsTable();
+      loadingEl.classList.add('hidden');
+      tableEl.style.display = 'table';
+    } catch(e) {
+      loadingEl.innerHTML = '<p class="text-muted text-center">문항을 불러오지 못했습니다.</p>';
+    }
+  }
+
+  function renderQuestionsTable() {
+    const tbody = document.getElementById('questions-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = questionsList.length ? questionsList.map(q => `
+      <tr>
+        <td style="text-align:center">${q.order_num || '-'}</td>
+        <td style="max-width:320px;font-weight:600">${q.question_text}</td>
+        <td>
+          <span class="badge ${q.question_type==='scale'?'badge-primary':'badge-info'}">
+            ${q.question_type==='scale'?'7점 척도':'주관식'}
+          </span>
+        </td>
+        <td><code style="font-size:0.78rem;color:var(--primary)">${q.field_key||'-'}</code></td>
+        <td><span class="badge ${q.is_required?'badge-danger':'badge-success'}">${q.is_required?'필수':'선택'}</span></td>
+        <td>
+          <label class="toggle-switch">
+            <input type="checkbox" ${q.is_active!==false?'checked':''} onchange="toggleQuestion('${q.id}',this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-gray btn-sm" onclick="openQuestionModal('${q.id}')"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}','${q.question_text.replace(/'/g,"\\'")}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="text-center text-muted" style="padding:24px">등록된 문항이 없습니다.</td></tr>';
+  }
+
+  async function toggleQuestion(id, val) {
+    try {
+      await API.patch('survey_questions', id, { is_active: val });
+      showToast('변경되었습니다.', 'success');
+      await loadQuestions();
+    } catch(e) { showToast('변경 실패', 'error'); }
+  }
+
+  function openQuestionModal(id = null) {
+    const q = id ? questionsList.find(x => x.id === id) : null;
+    const isEdit = !!q;
+    const formHtml = `
+      <div class="form-group">
+        <label class="form-label">문항 내용 <span class="required">*</span></label>
+        <input type="text" id="qm-text" class="form-control" value="${isEdit ? q.question_text.replace(/"/g,'&quot;') : ''}" placeholder="예) 전반적인 만족도는 어떠셨나요?">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">유형</label>
+          <select id="qm-type" class="form-control">
+            <option value="scale" ${isEdit && q.question_type==='scale'?'selected':''}>7점 척도 (scale)</option>
+            <option value="text" ${isEdit && q.question_type==='text'?'selected':''}>주관식 (text)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">표시 순서</label>
+          <input type="number" id="qm-order" class="form-control" value="${isEdit ? q.order_num||1 : questionsList.length+1}" min="1">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">field_key <span class="text-xs text-muted">(surveys 테이블 컬럼)</span></label>
+          <input type="text" id="qm-key" class="form-control" value="${isEdit ? q.field_key||'' : ''}" placeholder="예: score, best_point">
+          <div class="text-xs text-muted mt-1">score / best_point / improvement / additional_comment 중 하나 또는 새 키 입력</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">필수 여부</label>
+          <select id="qm-required" class="form-control">
+            <option value="true" ${isEdit && q.is_required?'selected':''}>필수</option>
+            <option value="false" ${isEdit && !q.is_required?'selected':''}>선택</option>
+          </select>
+        </div>
+      </div>`;
+    createModal(isEdit ? '문항 수정' : '문항 추가', formHtml, {
+      confirmText: isEdit ? '저장' : '추가',
+      size: 'md',
+      onConfirm: async () => {
+        const text = document.getElementById('qm-text').value.trim();
+        const type = document.getElementById('qm-type').value;
+        const order = parseInt(document.getElementById('qm-order').value) || 1;
+        const key = document.getElementById('qm-key').value.trim();
+        const required = document.getElementById('qm-required').value === 'true';
+        if (!text) { showToast('문항 내용을 입력하세요.', 'warning'); return; }
+        if (!key) { showToast('field_key를 입력하세요.', 'warning'); return; }
+        try {
+          showLoading('저장 중...');
+          if (isEdit) {
+            await API.patch('survey_questions', id, { question_text: text, question_type: type, order_num: order, field_key: key, is_required: required });
+          } else {
+            await API.post('survey_questions', { question_text: text, question_type: type, order_num: order, field_key: key, is_required: required, is_active: true });
+          }
+          hideLoading();
+          showToast(isEdit ? '문항이 수정되었습니다.' : '문항이 추가되었습니다.', 'success');
+          closeModal();
+          await loadQuestions();
+        } catch(e) { hideLoading(); showToast('저장 실패', 'error'); }
+      }
+    });
+  }
+
+  async function deleteQuestion(id, text) {
+    createModal('문항 삭제', `<p><strong>${text}</strong> 문항을 삭제하시겠습니까?</p>`, {
+      confirmText: '삭제', cancelText: '취소',
+      onConfirm: async () => {
+        try {
+          showLoading('삭제 중...');
+          await API.delete('survey_questions', id);
+          hideLoading();
+          showToast('문항이 삭제되었습니다.', 'success');
+          closeModal();
+          await loadQuestions();
+        } catch(e) { hideLoading(); showToast('삭제 실패', 'error'); }
+      }
+    });
+  }
+
+  // ============================================================
+  // 만족도 조사 결과 분석
+  // ============================================================
+  async function loadSurveyResultsData() {
+    const loadingEl = document.getElementById('survey-results-loading');
+    const contentEl = document.getElementById('survey-results-content');
+    if (!loadingEl) return;
+    loadingEl.classList.remove('hidden');
+    contentEl.innerHTML = '';
+    try {
+      const [surveys, programs, questions] = await Promise.all([
+        API.getAll('surveys'), API.getAll('programs'), API.getAll('survey_questions')
+      ]);
+      loadingEl.classList.add('hidden');
+      if (!surveys.length) {
+        contentEl.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>응답 데이터가 없습니다.</h3></div>';
+        return;
+      }
+      const progMap = {};
+      programs.forEach(p => { progMap[p.id] = p.title; });
+      // 활성 주관식 문항 목록
+      const textQs = questions.filter(q => q.question_type === 'text' && q.is_active !== false)
+        .sort((a,b) => (a.order_num||0)-(b.order_num||0));
+
+      const grouped = {};
+      surveys.forEach(s => {
+        if (!grouped[s.program_id]) grouped[s.program_id] = { title: s.program_title || progMap[s.program_id] || s.program_id, responses: [] };
+        grouped[s.program_id].responses.push(s);
+      });
+
+      contentEl.innerHTML = Object.entries(grouped).map(([pid, group]) => {
+        const scores = group.responses.map(r => Number(r.score)).filter(n => n > 0);
+        const avg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2) : '-';
+        const dist = [1,2,3,4,5,6,7].map(n => ({ n, count: scores.filter(s=>s===n).length }));
+        const maxCnt = Math.max(...dist.map(d=>d.count), 1);
+        return `
+          <div class="admin-card" style="margin-bottom:24px">
+            <div class="admin-card-header">
+              <h3>${group.title}</h3>
+              <div class="d-flex align-center gap-2">
+                <span class="badge badge-primary">응답 ${group.responses.length}건</span>
+                <span class="badge badge-accent">평균 ${avg}점</span>
+                <button class="btn btn-success btn-sm" onclick="downloadProgramSurveyExcel('${pid}','${group.title.replace(/'/g,"\\'")}')">
+                  <i class="fas fa-file-excel"></i> 이 프로그램 다운로드
+                </button>
+              </div>
+            </div>
+            <div class="admin-card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+                <div>
+                  <h4 style="font-size:0.875rem;font-weight:700;color:var(--gray-600);margin-bottom:14px">점수 분포 (1~7점)</h4>
+                  ${dist.map(d => `
+                    <div class="survey-score-bar">
+                      <span class="survey-score-label">${d.n}점</span>
+                      <div class="survey-score-prog"><div class="survey-score-fill" style="width:${(d.count/maxCnt*100).toFixed(0)}%"></div></div>
+                      <span class="survey-score-cnt">${d.count}명</span>
+                    </div>`).join('')}
+                </div>
+                <div>
+                  <h4 style="font-size:0.875rem;font-weight:700;color:var(--gray-600);margin-bottom:14px">주관식 응답</h4>
+                  <div style="max-height:260px;overflow-y:auto">
+                    ${group.responses.filter(r => textQs.some(q => r[q.field_key])).slice(0,8).map(r => `
+                      <div style="background:var(--gray-100);border-radius:8px;padding:12px;margin-bottom:8px;font-size:0.8125rem">
+                        <div class="d-flex align-center justify-between" style="margin-bottom:6px">
+                          <span class="font-bold">${r.participant_name}</span>
+                          <span class="badge badge-primary">${r.score}점</span>
+                        </div>
+                        ${textQs.map(q => r[q.field_key] ? `
+                          <p style="margin-bottom:4px;color:var(--gray-700)">
+                            <span style="font-weight:600;color:var(--primary-dark)">Q. ${q.question_text}</span><br>
+                            ${r[q.field_key]}
+                          </p>` : '').join('')}
+                      </div>`).join('') || '<p class="text-muted text-sm">주관식 응답이 없습니다.</p>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    } catch(e) { showToast('불러오기 실패', 'error'); }
+  }
+
+  // ============================================================
+  // 엑셀(CSV) 다운로드 - Raw Data
+  // ============================================================
+  async function downloadSurveyExcel() {
+    try {
+      showLoading('데이터 준비 중...');
+      const [surveys, questions] = await Promise.all([
+        API.getAll('surveys'), API.getAll('survey_questions')
+      ]);
+      hideLoading();
+      const activeQs = questions.filter(q => q.is_active !== false)
+        .sort((a,b) => (a.order_num||0)-(b.order_num||0));
+      const rows = surveys.map(s => {
+        const row = {
+          '프로그램명': s.program_title || '',
+          '사번': s.emp_id || '',
+          '이름': s.participant_name || ''
+        };
+        activeQs.forEach(q => {
+          row[q.question_text] = s[q.field_key] !== undefined ? s[q.field_key] : '';
+        });
+        row['응답일시'] = formatDateTime(s.created_at);
+        return row;
+      });
+      if (!rows.length) { showToast('다운로드할 데이터가 없습니다.', 'warning'); return; }
+      downloadCSV(rows, '만족도조사_RawData');
+    } catch(e) { hideLoading(); showToast('다운로드 실패', 'error'); }
+  }
+
+  async function downloadProgramSurveyExcel(progId, progTitle) {
+    try {
+      showLoading('데이터 준비 중...');
+      const [surveys, questions] = await Promise.all([
+        API.getAll('surveys'), API.getAll('survey_questions')
+      ]);
+      hideLoading();
+      const filtered = surveys.filter(s => s.program_id === progId);
+      const activeQs = questions.filter(q => q.is_active !== false)
+        .sort((a,b) => (a.order_num||0)-(b.order_num||0));
+      const rows = filtered.map(s => {
+        const row = {
+          '프로그램명': s.program_title || progTitle || '',
+          '사번': s.emp_id || '',
+          '이름': s.participant_name || ''
+        };
+        activeQs.forEach(q => {
+          row[q.question_text] = s[q.field_key] !== undefined ? s[q.field_key] : '';
+        });
+        row['응답일시'] = formatDateTime(s.created_at);
+        return row;
+      });
+      if (!rows.length) { showToast('해당 프로그램의 응답이 없습니다.', 'warning'); return; }
+      const safeName = progTitle.replace(/[\\/:*?"<>|]/g, '_').substring(0, 30);
+      downloadCSV(rows, `만족도조사_${safeName}`);
+    } catch(e) { hideLoading(); showToast('다운로드 실패', 'error'); }
+  }
+
+  // 구 CSV 함수 (호환성 유지)
+  function downloadSurveyCSV() { downloadSurveyExcel(); }
+
+  // ============================================================
+  // 사이트 설정
+  // ============================================================
+  let settingsList = [];
+  const settingLabels = {
+    event_name: '행사명', event_subtitle: '부제목', event_date: '행사 일시', event_location: '행사 장소',
+    event_intro: '행사 소개', event_target: '참가 대상', greeting: '인사말',
+    venue_address: '주소', venue_transport: '교통 안내',
+    contact: '문의처', registration_open: '분반 신청 오픈', allow_cancel: '신청 취소 허용',
+    greeting_count: '인사말 인원 수', slogan: '슬로건'
+  };
+  async function loadSettings() {
+    try {
+      settingsList = await API.getAll('site_settings');
+      renderSettings();
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  function renderSettings() {
+    const body = document.getElementById('settings-body');
+    body.innerHTML = settingsList.map(s => {
+      const label = settingLabels[s.key] || s.key;
+      const isToggle = s.key === 'registration_open' || s.key === 'allow_cancel';
+      if (isToggle) {
+        return `<div class="form-group d-flex align-center justify-between" style="border-bottom:1px solid var(--gray-100);padding-bottom:16px">
+          <div><div class="form-label mb-0">${label}</div><div class="text-xs text-muted">${s.description || ''}</div></div>
+          <label class="toggle-switch">
+            <input type="checkbox" ${s.value === 'true' ? 'checked' : ''} onchange="saveSetting('${s.id}', '${s.key}', this.checked?'true':'false')">
+            <span class="toggle-slider"></span>
+          </label></div>`;
+      }
+      const isLong = s.key === 'greeting' || s.key === 'event_intro' || s.key === 'venue_transport' || s.key === 'contact';
+      return `<div class="form-group">
+        <label class="form-label">${label}</label>
+        ${isLong
+          ? `<textarea class="form-control" id="set-${s.id}" style="min-height:100px">${s.value || ''}</textarea>`
+          : `<input type="text" class="form-control" id="set-${s.id}" value="${(s.value || '').replace(/"/g,'&quot;')}">`}
+        <button class="btn btn-primary btn-sm mt-1" onclick="saveSetting('${s.id}', '${s.key}')"><i class="fas fa-save"></i> 저장</button>
+      </div>`;
+    }).join('') + `<div class="mt-3"><button class="btn btn-success" onclick="saveAllSettings()"><i class="fas fa-save"></i> 전체 저장</button></div>`;
+  }
+  async function saveSetting(id, key, directValue = null) {
+    const el = document.getElementById('set-' + id);
+    const value = directValue !== null ? directValue : (el ? el.value : '');
+    try {
+      await API.patch('site_settings', id, { value });
+      showToast('저장되었습니다.', 'success');
+    } catch (e) { showToast('저장 실패', 'error'); }
+  }
+  async function saveAllSettings() {
+    try {
+      await Promise.all(settingsList.filter(s => {
+        const isToggle = s.key === 'registration_open' || s.key === 'allow_cancel';
+        return !isToggle;
+      }).map(s => {
+        const el = document.getElementById('set-' + s.id);
+        if (el) return API.patch('site_settings', s.id, { value: el.value });
+      }).filter(Boolean));
+      showToast('모든 설정이 저장되었습니다.', 'success');
+    } catch (e) { showToast('저장 실패', 'error'); }
+  }
+
+  // ============================================================
+  // 참가자 관리
+  // ============================================================
+  let partsList = [];
+  async function loadParticipants() {
+    document.getElementById('parts-loading').classList.remove('hidden');
+    document.getElementById('parts-table').style.display = 'none';
+    try {
+      partsList = await API.getAll('participants');
+      renderPartsTable();
+      document.getElementById('parts-loading').classList.add('hidden');
+      document.getElementById('parts-table').style.display = 'table';
+    } catch (e) { showToast('불러오기 실패', 'error'); }
+  }
+  let partsFilteredList = [];
+  function renderPartsTable(list) {
+    const data = list || partsList;
+    partsFilteredList = data;
+    document.getElementById('parts-count').textContent = `총 ${data.length}명 / 전체 ${partsList.length}명`;
+    document.getElementById('parts-tbody').innerHTML = data.length
+    ? data.map(p => `
+      <tr>
+        <td>${p.emp_id}</td>
+        <td style="font-weight:600">${p.name}</td>
+        <td>${p.department || '-'}</td>
+        <td>${p.email || '-'}</td>
+        <td><span class="${p.is_active !== false ? 'badge badge-success' : 'badge badge-danger'}">${p.is_active !== false ? '활성' : '비활성'}</span></td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-gray btn-sm" onclick="toggleParticipant('${p.id}', ${p.is_active===false}">${p.is_active !== false ? '비활성화' : '활성화'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteParticipant('${p.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">등록된 참가자가 없습니다.</td></tr>';
+  }
+  function filterParts() {
+    const q = document.getElementById('parts-search').value.toLowerCase();
+    if (!q) { renderPartsTable(partsList); return; }
+    renderPartsTable(partsList.filter(p =>
+      p.emp_id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) ||
+      (p.department||'').toLowerCase().includes(q)
+    ));
+  }
+
+  // 일괄 등록
+  async function bulkAddParticipants() {
+    const text = document.getElementById('bulk-paste').value.trim();
+    if (!text) { showToast('데이터를 입력하세요.', 'warning'); return; }
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+    const resultEl = document.getElementById('bulk-result');
+    resultEl.innerHTML = '<div class="spinner spinner-sm"></div> 등록 중...';
+    let ok = 0, fail = 0, failList = [];
+    for (const line of lines) {
+      const parts = line.split(',').map(s => s.trim());
+      const [empId, name, dept, email] = parts;
+      if (!empId || !name) { fail++; failList.push(`실패: ${line}`); continue; }
+      try {
+        await API.post('participants', { emp_id: empId, name, department: dept||'', email: email||'', is_active: true });
+        ok++;
+      } catch(e) { fail++; failList.push(`실패: ${line}`); }
+    }
+    resultEl.innerHTML = `
+      <div class="alert alert-${fail===0?'success':'warning'}">
+        <span class="alert-icon">${fail===0?'✅':'⚠️'}</span>
+        <div>등록 완료: <strong>${ok}명</strong>${fail>0?`, 실패: ${fail}명`:''}
+        ${failList.length?'<br><small style="color:var(--danger)">' + failList.join('<br>') + '</small>':''}
+        </div>
+      </div>`;
+    if (ok > 0) { loadParticipants(); document.getElementById('bulk-paste').value = ''; }
+  }
+  async function toggleParticipant(id, val) {
+    try { await API.patch('participants', id, { is_active: val }); showToast('변경되었습니다.', 'success'); loadParticipants(); }
+    catch (e) { showToast('변경 실패', 'error'); }
+  }
+  async function deleteParticipant(id) {
+    createModal('삭제 확인', '<p>해당 참가자를 삭제하시겠습니까?</p>', {
+      confirmText: '삭제', onConfirm: async () => {
+        try { await API.delete('participants', id); showToast('삭제되었습니다.', 'success'); loadParticipants(); }
+        catch (e) { showToast('삭제 실패', 'error'); }
+      }
+    });
+  }
+  function openParticipantModal() {
+    const formHtml = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">사번 <span class="required">*</span></label>
+          <input type="text" id="pm2-empid" class="form-control" placeholder="사번"></div>
+        <div class="form-group"><label class="form-label">이름 <span class="required">*</span></label>
+          <input type="text" id="pm2-name" class="form-control" placeholder="이름"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">부서</label>
+          <input type="text" id="pm2-dept" class="form-control" placeholder="부서명"></div>
+        <div class="form-group"><label class="form-label">이메일</label>
+          <input type="email" id="pm2-email" class="form-control" placeholder="이메일"></div>
+      </div>`;
+    createModal('참가자 추가', formHtml, {
+      confirmText: '추가',
+      onConfirm: async () => {
+        const empId = document.getElementById('pm2-empid').value.trim();
+        const name = document.getElementById('pm2-name').value.trim();
+        if (!empId || !name) { showToast('사번과 이름을 입력하세요.', 'warning'); return; }
+        try {
+          await API.post('participants', {
+            emp_id: empId, name,
+            department: document.getElementById('pm2-dept').value,
+            email: document.getElementById('pm2-email').value,
+            is_active: true
+          });
+          showToast('참가자가 추가되었습니다.', 'success');
+          loadParticipants();
+        } catch (e) { showToast('추가 실패', 'error'); }
+      }
+    });
+  }
+  function downloadParticipantsCSV() {
+    downloadCSV(partsList.map(p => ({
+      사번: p.emp_id, 이름: p.name, 부서: p.department, 이메일: p.email, 상태: p.is_active ? '활성' : '비활성'
+    })), '참가자목록');
+  }
+  </script>
+</body>
+</html>

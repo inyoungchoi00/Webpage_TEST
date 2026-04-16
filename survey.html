@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>만족도 조사 | 2026 GS Field Forum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .survey-auth-box {
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 480px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+    }
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .program-survey-card {
+      background: white;
+      border-radius: 16px;
+      border: 2px solid var(--gray-200);
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .program-survey-card:hover { box-shadow: var(--shadow-md); }
+    .program-survey-card.done { border-color: var(--success); }
+    .psc-header {
+      padding: 20px 24px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: white;
+    }
+    .psc-header .prog-name { font-size: 1.0625rem; font-weight: 800; margin-bottom: 4px; }
+    .psc-header .prog-meta { font-size: 0.8125rem; opacity: 0.8; }
+    .psc-body { padding: 20px 24px; }
+    .psc-speaker { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .mini-av {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .psc-desc { font-size: 0.875rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 16px; }
+    .done-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(39,174,96,0.08);
+      color: var(--success);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .closed-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gray-100);
+      color: var(--gray-500);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+
+    /* ---- 설문 폼 모달 ---- */
+    .survey-form { max-width: 600px; }
+    .survey-prog-info {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .survey-prog-info h3 { font-size: 1.0625rem; font-weight: 700; margin-bottom: 4px; }
+    .survey-prog-info p { font-size: 0.875rem; opacity: 0.8; }
+    .score-section { margin-bottom: 28px; }
+    .score-section .question { font-size: 1rem; font-weight: 700; color: var(--gray-800); margin-bottom: 16px; }
+    .score-scale {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .score-btn {
+      flex: 1;
+      min-width: 44px;
+      max-width: 60px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px solid var(--gray-300);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-600);
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(26,58,110,0.05); }
+    .score-btn.selected { background: var(--primary); border-color: var(--primary); color: white; transform: scale(1.08); }
+    .score-btn.selected-1, .score-btn.selected-2 { background: #e74c3c; border-color: #e74c3c; }
+    .score-btn.selected-3, .score-btn.selected-4 { background: #f39c12; border-color: #f39c12; }
+    .score-btn.selected-5, .score-btn.selected-6 { background: #2980b9; border-color: #2980b9; }
+    .score-btn.selected-7 { background: var(--success); border-color: var(--success); }
+    .score-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gray-500); }
+    .text-question { margin-bottom: 24px; }
+    .text-question label { font-size: 1rem; font-weight: 700; color: var(--gray-800); display: block; margin-bottom: 10px; }
+    .text-question textarea { min-height: 88px; }
+
+    /* 완료 화면 */
+    .survey-complete {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .complete-icon { font-size: 4rem; margin-bottom: 20px; }
+    .complete-title { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 12px; }
+    .complete-desc { color: var(--gray-600); margin-bottom: 32px; line-height: 1.7; }
+    .survey-form-modal .modal-body { max-height: calc(90vh - 140px); overflow-y: auto; }
+
+    @media (max-width: 640px) {
+      .survey-auth-box { padding: 28px 20px; }
+      .score-btn { max-width: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 네비게이션 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-box">2026 GS Field Forum</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html">행사 소개</a></li>
+        <li><a href="schedule.html">프로그램 일정</a></li>
+        <li><a href="registration.html">분반 신청</a></li>
+        <li><a href="survey.html" class="active">만족도 조사</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="this.closest('.navbar').querySelector('.nav-menu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 페이지 히어로 -->
+  <div class="page-hero">
+    <div class="container page-hero-content">
+      <div class="breadcrumb"><a href="index.html">홈</a><span>/</span><span>만족도 조사</span></div>
+      <h1>만족도 조사</h1>
+      <p>참여하신 프로그램에 대한 소중한 의견을 남겨주세요.</p>
+    </div>
+  </div>
+
+  <!-- 인증 섹션 -->
+  <div id="survey-auth" class="auth-section" style="background:var(--gray-100);padding:60px 0">
+    <div class="container">
+      <div class="survey-auth-box">
+        <div style="font-size:2.5rem;text-align:center;margin-bottom:16px">📋</div>
+        <h2 style="text-align:center;font-size:1.375rem;font-weight:800;color:var(--primary-dark);margin-bottom:8px">본인 확인</h2>
+        <p style="text-align:center;font-size:0.9rem;color:var(--gray-500);margin-bottom:32px">만족도 조사 참여를 위해 사번과 이름을 입력해 주세요.</p>
+
+        <div class="form-group">
+          <label class="form-label">사번 <span class="required">*</span></label>
+          <input type="text" id="sv-empid" class="form-control" placeholder="사번을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label class="form-label">이름 <span class="required">*</span></label>
+          <input type="text" id="sv-name" class="form-control" placeholder="이름을 입력하세요">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="verifySurveyUser()" id="sv-verify-btn">
+          <i class="fas fa-search"></i> 본인 확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 조사 목록 섹션 -->
+  <section id="survey-section" class="section hidden">
+    <div class="container">
+      <!-- 사용자 배너 -->
+      <div class="user-banner" style="margin-bottom:36px">
+        <div class="d-flex align-center gap-2">
+          <div class="user-avatar" id="sv-avatar" style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:700">K</div>
+          <div>
+            <div id="sv-username" style="font-size:1.1rem;font-weight:700"></div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="svLogout()"><i class="fas fa-sign-out-alt"></i> 로그아웃</button>
+      </div>
+
+      <div class="section-header" style="text-align:left;margin-bottom:28px">
+        <span class="section-label">Survey</span>
+        <h2 style="font-size:1.375rem;font-weight:800;color:var(--primary-dark)">조사 진행 현황</h2>
+        <p style="font-size:0.9rem;color:var(--gray-500);margin-top:8px">조사가 열린 프로그램에 참여해 의견을 남겨주세요.</p>
+      </div>
+
+      <div id="survey-programs-loading" class="text-center" style="padding:60px">
+        <div class="spinner"></div>
+        <p class="text-muted mt-2">프로그램 목록을 불러오는 중...</p>
+      </div>
+      <div class="program-grid" id="survey-program-grid"></div>
+    </div>
+  </section>
+
+  <!-- 설문 모달 -->
+  <div id="survey-modal-wrapper"></div>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🐴 2026 GS Field Forum</div>
+          <p>붉은 열정으로 나를 RedeXign하다</p>
+        </div>
+        <div class="footer-col">
+          <h5>바로가기</h5>
+          <ul>
+            <li><a href="about.html">행사 소개</a></li>
+            <li><a href="schedule.html">프로그램 일정</a></li>
+            <li><a href="registration.html">분반 신청</a></li>
+            <li><a href="survey.html">만족도 조사</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>문의</h5>
+          <ul>
+            <li>forum2025@company.com</li>
+            <li>02-1234-5678</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GS Field Forum 운영사무국. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container"></div>
+
+  <script src="js/common.js"></script>
+  <script>
+    let svUser = null;
+    let allPrograms = [];
+    let myResponses = [];
+    let selectedScore = 0;
+    let currentProgram = null;
+    let surveyQuestions = []; // DB에서 로드한 문항 목록
+
+    ['sv-empid', 'sv-name'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifySurveyUser();
+      });
+    });
+
+    async function verifySurveyUser() {
+      const empId = document.getElementById('sv-empid').value.trim();
+      const name = document.getElementById('sv-name').value.trim();
+      if (!empId || !name) { showToast('사번과 이름을 모두 입력해 주세요.', 'warning'); return; }
+      const btn = document.getElementById('sv-verify-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner spinner-sm"></div> 확인 중...';
+      try {
+        const participants = await API.getAll('participants');
+        const match = participants.find(p => p.emp_id === empId && p.name === name && p.is_active);
+        if (!match) {
+          showToast('대상자 명단에 없거나 정보가 일치하지 않습니다.', 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-search"></i> 본인 확인';
+          return;
+        }
+        svUser = match;
+        Session.set('sv_user', match);
+        showSurveySection();
+      } catch (e) {
+        showToast('확인 중 오류가 발생했습니다.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search"></i> 본인 확인';
+      }
+    }
+
+    function showSurveySection() {
+      document.getElementById('survey-auth').classList.add('hidden');
+      document.getElementById('survey-section').classList.remove('hidden');
+      document.getElementById('sv-avatar').textContent = svUser.name.charAt(0);
+      document.getElementById('sv-username').textContent = `${svUser.name} 님`;
+      loadSurveyPrograms();
+    }
+
+    function svLogout() {
+      svUser = null;
+      Session.remove('sv_user');
+      document.getElementById('survey-auth').classList.remove('hidden');
+      document.getElementById('survey-section').classList.add('hidden');
+      document.getElementById('sv-empid').value = '';
+      document.getElementById('sv-name').value = '';
+      document.getElementById('sv-verify-btn').disabled = false;
+      document.getElementById('sv-verify-btn').innerHTML = '<i class="fas fa-search"></i> 본인 확인';
+    }
+
+    async function loadSurveyPrograms() {
+      try {
+        const [progs, surveys, questions] = await Promise.all([
+          API.getAll('programs'),
+          API.getAll('surveys'),
+          API.getAll('survey_questions')
+        ]);
+        // 활성 문항 정렬
+        surveyQuestions = questions
+          .filter(q => q.is_active !== false)
+          .sort((a,b) => (a.order_num||0)-(b.order_num||0));
+        allPrograms = progs.sort((a, b) => (a.order_num || 0) - (b.order_num || 0));
+        myResponses = surveys.filter(s => s.emp_id === svUser.emp_id);
+        document.getElementById('survey-programs-loading').classList.add('hidden');
+        renderSurveyPrograms();
+
+        // URL 파라미터로 자동 열기
+        const urlParams = new URLSearchParams(window.location.search);
+        const progId = urlParams.get('prog_id');
+        if (progId) {
+          const prog = allPrograms.find(p => p.id === progId);
+          if (prog && prog.is_survey_open) openSurveyModal(prog);
+        }
+      } catch (e) {
+        document.getElementById('survey-programs-loading').innerHTML = '<p class="text-muted text-center">프로그램을 불러오지 못했습니다.</p>';
+      }
+    }
+
+    function renderSurveyPrograms() {
+      const grid = document.getElementById('survey-program-grid');
+      if (!allPrograms.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📋</div><h3>등록된 프로그램이 없습니다.</h3></div>';
+        return;
+      }
+      grid.innerHTML = allPrograms.map(p => {
+        const isDone = myResponses.find(r => r.program_id === p.id);
+        return `
+          <div class="program-survey-card ${isDone ? 'done' : ''}">
+            <div class="psc-header">
+              <div class="prog-name">${p.title}</div>
+              <div class="prog-meta"><i class="fas fa-clock"></i> ${p.start_time} ~ ${p.end_time} · ${p.location || ''}</div>
+            </div>
+            <div class="psc-body">
+              ${p.speaker_name ? `<div class="psc-speaker"><div class="mini-av">${p.speaker_name.charAt(0)}</div><div><div style="font-weight:700;font-size:0.875rem">${p.speaker_name}</div><div style="font-size:0.75rem;color:var(--gray-500)">${p.speaker_title || ''}</div></div></div>` : ''}
+              <p class="psc-desc">${(p.description || '').substring(0, 80)}${(p.description || '').length > 80 ? '...' : ''}</p>
+              ${isDone
+                ? `<div>
+                     <div class="done-badge" style="margin-bottom:8px"><i class="fas fa-check-circle"></i> 응답 완료 (만족도: ${isDone.score}/7점)</div>
+                     <button class="btn btn-outline-primary btn-block" style="font-size:0.8125rem" onclick="editSurveyResponse('${p.id}','${isDone.id}')"><i class="fas fa-edit"></i> 응답 수정하기</button>
+                   </div>`
+                : p.is_survey_open
+                  ? `<button class="btn btn-accent btn-block" onclick="openSurveyModal('${p.id}')"><i class="fas fa-star"></i> 만족도 조사 참여</button>`
+                  : `<div class="closed-badge"><i class="fas fa-clock"></i> 조사 예정 (행사 종료 후 오픈)</div>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // 기존 응답 수정: 기존 응답을 삭제하고 새로 작성하도록 모달 오픈
+    async function editSurveyResponse(progId, responseId) {
+      const prog = allPrograms.find(p => p.id === progId);
+      if (!prog) return;
+      createModal('응답 수정 확인',
+        `<p style="line-height:1.7"><strong>${prog.title}</strong>에 대한 기존 응답을 수정하시겠습니까?<br>
+         <span class="text-sm text-muted">기존 응답이 삭제되고 새로운 응답을 입력할 수 있습니다.</span></p>`,
+        {
+          confirmText: '수정하기',
+          cancelText: '취소',
+          onConfirm: async () => {
+            try {
+              showLoading('응답을 초기화하는 중...');
+              await API.delete('surveys', responseId);
+              hideLoading();
+              // myResponses 에서 제거
+              myResponses = myResponses.filter(r => r.id !== responseId);
+              renderSurveyPrograms();
+              // 바로 설문 모달 열기
+              setTimeout(() => openSurveyModal(prog), 300);
+            } catch(e) {
+              hideLoading();
+              showToast('초기화 중 오류가 발생했습니다.', 'error');
+            }
+          }
+        }
+      );
+    }
+
+    function buildSurveyFormHtml(prog) {
+      // surveyQuestions 기반으로 동적 폼 생성
+      const qs = surveyQuestions.length ? surveyQuestions : [
+        { question_type: 'scale', question_text: '전반적인 만족도는 어떠셨나요?', order_num: 1, is_required: true, field_key: 'score' },
+        { question_type: 'text', question_text: '가장 만족스러웠던 점은 무엇인가요?', order_num: 2, is_required: false, field_key: 'best_point' },
+        { question_type: 'text', question_text: '개선이 필요한 점이 있다면 알려주세요.', order_num: 3, is_required: false, field_key: 'improvement' },
+        { question_type: 'text', question_text: '추가 의견이 있으시면 남겨주세요.', order_num: 4, is_required: false, field_key: 'additional_comment' }
+      ];
+      const questionsHtml = qs.map((q, idx) => {
+        const num = idx + 1;
+        const reqBadge = q.is_required ? ' <span class="required">*</span>' : '';
+        if (q.question_type === 'scale') {
+          return `
+            <div class="score-section">
+              <div class="question">${num}. ${q.question_text}${reqBadge}</div>
+              <div class="score-scale" id="score-scale" data-fieldkey="${q.field_key}">
+                ${[1,2,3,4,5,6,7].map(n => `<button class="score-btn" data-score="${n}" onclick="selectScore(${n}, this)">${n}</button>`).join('')}
+              </div>
+              <div class="score-labels">
+                <span>😞 매우 불만족</span><span>보통</span><span>매우 만족 😊</span>
+              </div>
+              <div id="score-error" class="form-error" style="display:none;margin-top:8px">점수를 선택해 주세요.</div>
+            </div>`;
+        } else {
+          return `
+            <div class="text-question">
+              <label>${num}. ${q.question_text}${reqBadge}</label>
+              <textarea id="sv-field-${q.field_key}" class="form-control" data-fieldkey="${q.field_key}" placeholder="자유롭게 입력해 주세요."></textarea>
+            </div>`;
+        }
+      }).join('');
+      return `
+        <div class="survey-form">
+          <div class="survey-prog-info">
+            <h3>${prog.title}</h3>
+            <p>${prog.date || ''} ${prog.start_time || ''} ~ ${prog.end_time || ''} · ${prog.location || ''}</p>
+          </div>
+          ${questionsHtml}
+        </div>`;
+    }
+
+    function openSurveyModal(progIdOrObj) {
+      const prog = typeof progIdOrObj === 'string'
+        ? allPrograms.find(p => p.id === progIdOrObj)
+        : progIdOrObj;
+      if (!prog) return;
+      currentProgram = prog;
+      selectedScore = 0;
+      const formHtml = buildSurveyFormHtml(prog);
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop survey-form-modal';
+      backdrop.id = 'survey-backdrop';
+      backdrop.innerHTML = `
+        <div class="modal-dialog modal-lg">
+          <div class="modal-header">
+            <h3 class="modal-title">📋 만족도 조사</h3>
+            <button class="modal-close" onclick="closeSurveyModal()">✕</button>
+          </div>
+          <div class="modal-body">${formHtml}</div>
+          <div class="modal-footer">
+            <button class="btn btn-gray" onclick="closeSurveyModal()">취소</button>
+            <button class="btn btn-accent" onclick="submitSurvey()"><i class="fas fa-paper-plane"></i> 제출하기</button>
+          </div>
+        </div>`;
+      document.getElementById('survey-modal-wrapper').appendChild(backdrop);
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => backdrop.classList.add('show'));
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSurveyModal(); });
+    }
+
+    function closeSurveyModal() {
+      const backdrop = document.getElementById('survey-backdrop');
+      if (!backdrop) return;
+      backdrop.classList.remove('show');
+      setTimeout(() => { backdrop.remove(); document.body.style.overflow = ''; }, 300);
+    }
+
+    function selectScore(n, btn) {
+      selectedScore = n;
+      document.querySelectorAll('#score-scale .score-btn').forEach(b => {
+        b.classList.remove('selected', 'selected-1', 'selected-2', 'selected-3', 'selected-4', 'selected-5', 'selected-6', 'selected-7');
+      });
+      btn.classList.add('selected', `selected-${n}`);
+      document.getElementById('score-error').style.display = 'none';
+    }
+
+    async function submitSurvey() {
+      // 척도 문항 필수 체크
+      const scaleQ = surveyQuestions.find(q => q.question_type === 'scale');
+      if (scaleQ && !selectedScore) {
+        const errEl = document.getElementById('score-error');
+        if (errEl) errEl.style.display = 'block';
+        showToast('만족도 점수를 선택해 주세요.', 'warning');
+        return;
+      }
+
+      // 동적으로 모든 문항 값 수집
+      const payload = {
+        emp_id: svUser.emp_id,
+        participant_name: svUser.name,
+        program_id: currentProgram.id,
+        program_title: currentProgram.title,
+        score: selectedScore
+      };
+      // 텍스트 문항 수집 (field_key 기반)
+      const qs = surveyQuestions.length ? surveyQuestions : [
+        { field_key: 'best_point' }, { field_key: 'improvement' }, { field_key: 'additional_comment' }
+      ];
+      qs.filter(q => q.question_type === 'text').forEach(q => {
+        const el = document.getElementById(`sv-field-${q.field_key}`);
+        if (el) payload[q.field_key] = el.value.trim();
+      });
+      // 하위 호환: 기존 필드 없으면 기본값
+      if (!payload.best_point) payload.best_point = '';
+      if (!payload.improvement) payload.improvement = '';
+      if (!payload.additional_comment) payload.additional_comment = '';
+
+      try {
+        showLoading('응답을 저장하는 중...');
+        await API.post('surveys', payload);
+        hideLoading();
+        closeSurveyModal();
+        // 완료 모달 표시
+        const doneBackdrop = document.createElement('div');
+        doneBackdrop.className = 'modal-backdrop';
+        doneBackdrop.innerHTML = `
+          <div class="modal-dialog">
+            <div class="modal-body">
+              <div class="survey-complete">
+                <div class="complete-icon">🎉</div>
+                <div class="complete-title">응답이 완료되었습니다!</div>
+                <p class="complete-desc">
+                  <strong>${currentProgram.title}</strong>에 대한<br>
+                  소중한 의견을 남겨주셔서 감사합니다.<br>
+                  여러분의 피드백이 더 좋은 행사를 만드는 데 도움이 됩니다.
+                </p>
+                <button class="btn btn-primary" onclick="this.closest('.modal-backdrop').classList.remove('show');setTimeout(()=>this.closest('.modal-backdrop').remove(),300);document.body.style.overflow=''">
+                  확인
+                </button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(doneBackdrop);
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => doneBackdrop.classList.add('show'));
+        // 목록 갱신
+        const surveys = await API.getAll('surveys');
+        myResponses = surveys.filter(s => s.emp_id === svUser.emp_id);
+        renderSurveyPrograms();
+      } catch (e) {
+        hideLoading();
+        showToast('응답 저장 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    // 자동 복원
+    async function svInit() {
+      const saved = Session.get('sv_user');
+      if (saved) {
+        svUser = saved;
+        showSurveySection();
+      }
+    }
+    svInit();
+  </script>
+</body>
+</html>

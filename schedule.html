@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로그램 일정 | 2026 GS Field Forum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 날짜 탭 */
+    .day-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .day-tab {
+      padding: 12px 28px;
+      border-radius: 40px;
+      border: 2px solid var(--gray-300);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+      color: var(--gray-600);
+    }
+    .day-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .day-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* 타임라인 */
+    .timeline { position: relative; }
+    .timeline-item {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .timeline-time {
+      min-width: 100px;
+      text-align: right;
+      padding-top: 18px;
+      flex-shrink: 0;
+    }
+    .timeline-time .time-start { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .timeline-time .time-end { font-size: 0.75rem; color: var(--gray-500); }
+    .timeline-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .timeline-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--primary);
+      margin-top: 22px;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .timeline-dot.parallel { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .timeline-connector {
+      width: 2px;
+      background: var(--gray-200);
+      flex: 1;
+      margin-top: 4px;
+    }
+    .timeline-card {
+      flex: 1;
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .timeline-card:hover { box-shadow: var(--shadow-md); transform: translateX(4px); border-color: var(--primary); }
+    .timeline-card.parallel-card { border-color: rgba(200,146,42,0.3); }
+    .timeline-card.parallel-card:hover { border-color: var(--accent); }
+    .timeline-card-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .timeline-card-header .type-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .type-keynote { background: rgba(26,58,110,0.1); }
+    .type-session { background: rgba(41,128,185,0.1); }
+    .type-workshop { background: rgba(39,174,96,0.1); }
+    .type-panel { background: rgba(142,68,173,0.1); }
+    .type-networking { background: rgba(200,146,42,0.1); }
+    .timeline-card-info { flex: 1; }
+    .timeline-card-info .prog-type {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .prog-type.keynote { color: var(--primary); }
+    .prog-type.session { color: var(--info); }
+    .prog-type.workshop { color: var(--success); }
+    .prog-type.panel { color: #8e44ad; }
+    .prog-type.networking { color: var(--accent); }
+    .prog-type.parallel { color: var(--accent); }
+    .timeline-card-info h3 { font-size: 1.0625rem; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; line-height: 1.4; }
+    .timeline-card-info .meta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .timeline-card-info .meta span { font-size: 0.8125rem; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
+    .timeline-expand {
+      font-size: 0.8125rem;
+      color: var(--primary);
+      padding: 0 24px 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 병렬 분반 그리드 */
+    .parallel-group {
+      flex: 1;
+    }
+    .parallel-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(200,146,42,0.12);
+      color: #b5840c;
+      border: 1px solid rgba(200,146,42,0.3);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .parallel-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .parallel-session-card {
+      background: white;
+      border-radius: 12px;
+      border: 1.5px solid rgba(200,146,42,0.25);
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .parallel-session-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--accent); }
+    .parallel-session-header {
+      background: linear-gradient(135deg, #7a5800, #c8921a);
+      color: white;
+      padding: 12px 16px;
+    }
+    .parallel-session-header .session-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+    .parallel-session-header h4 { font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
+    .parallel-session-body { padding: 12px 16px; }
+    .parallel-session-body .ps-meta {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .parallel-session-body .ps-desc {
+      font-size: 0.8125rem;
+      color: var(--gray-600);
+      line-height: 1.55;
+    }
+    .parallel-session-body .ps-speaker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--gray-100);
+    }
+    .ps-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ps-speaker-info .sp-name { font-size: 0.8125rem; font-weight: 700; }
+    .ps-speaker-info .sp-title { font-size: 0.7rem; color: var(--gray-400); }
+    .register-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 4px 10px;
+      background: rgba(26,58,110,0.07);
+      border-radius: 100px;
+    }
+
+    /* 상세 패널 */
+    .detail-panel {
+      display: none;
+      padding: 0 24px 24px;
+      border-top: 1px solid var(--gray-100);
+      animation: fadeIn 0.3s ease;
+    }
+    .detail-panel.open { display: block; }
+    .detail-section { margin-bottom: 20px; }
+    .detail-section:last-child { margin-bottom: 0; }
+    .detail-section h4 { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); margin-bottom: 8px; }
+    .detail-section p, .detail-section .content { font-size: 0.9375rem; color: var(--gray-700); line-height: 1.7; }
+    .speaker-card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .speaker-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .speaker-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .speaker-info .name { font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+    .speaker-info .title { font-size: 0.8125rem; color: var(--gray-500); margin-bottom: 6px; }
+    .speaker-info .bio { font-size: 0.875rem; color: var(--gray-600); line-height: 1.6; }
+    .survey-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(200,146,42,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(200,146,42,0.3);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .no-schedule { text-align: center; padding: 80px 20px; color: var(--gray-400); }
+    .no-schedule .icon { font-size: 3rem; margin-bottom: 16px; }
+
+    /* 정적 시간표 (하드코딩) */
+    .static-timeline { position: relative; }
+    .prog-block {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+    .prog-time-col {
+      min-width: 100px;
+      text-align: right;
+      padding-top: 18px;
+      flex-shrink: 0;
+    }
+    .prog-time-col .t-start { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .prog-time-col .t-end { font-size: 0.75rem; color: var(--gray-500); }
+    .prog-line-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 14px;
+    }
+    .prog-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--primary);
+      margin-top: 22px;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .prog-dot.accent { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .prog-connector {
+      width: 2px; flex: 1;
+      background: var(--gray-200);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .parallel-cards-grid { grid-template-columns: 1fr; }
+      .timeline-time { min-width: 70px; }
+      .timeline-time .time-start { font-size: 0.875rem; }
+      .prog-time-col { min-width: 68px; }
+    }
+    @media (max-width: 640px) {
+      .timeline-card-header { padding: 14px 16px; gap: 12px; }
+      .timeline-card-info h3 { font-size: 0.9375rem; }
+      .parallel-cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 네비게이션 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-box">2026 GS Field Forum</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html">행사 소개</a></li>
+        <li><a href="schedule.html" class="active">프로그램 일정</a></li>
+        <li><a href="registration.html">분반 신청</a></li>
+        <li><a href="survey.html">만족도 조사</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="this.closest('.navbar').querySelector('.nav-menu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 페이지 히어로 -->
+  <div class="page-hero">
+    <div class="container page-hero-content">
+      <div class="breadcrumb">
+        <a href="index.html">홈</a>
+        <span>/</span>
+        <span>프로그램 일정</span>
+      </div>
+      <h1>프로그램 일정</h1>
+      <p>2일간 진행되는 세션, 워크숍, 패널토론 등 전체 일정을 확인하세요.</p>
+    </div>
+  </div>
+
+  <!-- 일정 본문 -->
+  <section class="section">
+    <div class="container">
+      <!-- 날짜 탭 -->
+      <div class="day-tabs">
+        <button class="day-tab active" id="tab-all" onclick="filterDay('all', this)">전체 일정</button>
+        <button class="day-tab" id="tab-day1" onclick="filterDay('day1', this)">
+          <i class="fas fa-calendar-day"></i> Day 1 · 5월 28일 (목)
+        </button>
+        <button class="day-tab" id="tab-day2" onclick="filterDay('day2', this)">
+          <i class="fas fa-calendar-day"></i> Day 2 · 5월 29일 (금)
+        </button>
+      </div>
+
+      <!-- 범례 -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;align-items:center">
+        <span style="font-size:0.8125rem;color:var(--gray-500);font-weight:600">범례:</span>
+        <span class="badge" style="background:rgba(26,58,110,0.08);color:var(--primary)">🎤 기조연설/행사</span>
+        <span class="badge" style="background:rgba(41,128,185,0.08);color:var(--info)">📊 세션/강연</span>
+        <span class="badge" style="background:rgba(39,174,96,0.08);color:var(--success)">🛠️ 워크숍</span>
+        <span class="badge" style="background:rgba(142,68,173,0.08);color:#8e44ad">👥 패널토론</span>
+        <span class="badge" style="background:rgba(200,146,42,0.08);color:var(--accent)">🤝 네트워킹</span>
+        <span class="badge" style="background:rgba(200,146,42,0.15);color:#b5840c;border:1px solid rgba(200,146,42,0.3)">⚡ 동시 분반</span>
+      </div>
+
+      <!-- Day 1 -->
+      <div id="section-day1" class="day-section">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--primary)">
+          <div style="background:var(--primary);color:white;border-radius:12px;padding:8px 20px;font-weight:800;font-size:1rem">Day 1</div>
+          <div>
+            <div class="font-bold" style="color:var(--primary-dark)">2026년 5월 28일 (목)</div>
+            <div class="text-sm text-muted">용인 엘리시안러닝센터</div>
+          </div>
+        </div>
+
+        <div class="static-timeline" id="timeline-day1">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- Day 2 -->
+      <div id="section-day2" class="day-section" style="margin-top:48px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--accent)">
+          <div style="background:var(--accent);color:white;border-radius:12px;padding:8px 20px;font-weight:800;font-size:1rem">Day 2</div>
+          <div>
+            <div class="font-bold" style="color:var(--primary-dark)">2026년 5월 29일 (금)</div>
+            <div class="text-sm text-muted">용인 엘리시안러닝센터</div>
+          </div>
+        </div>
+        <div class="static-timeline" id="timeline-day2">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div style="background:var(--gray-100);padding:48px 0;text-align:center">
+    <div class="container">
+      <h3 class="font-bold" style="font-size:1.375rem;color:var(--primary-dark);margin-bottom:12px">마음에 드는 세션을 발견하셨나요?</h3>
+      <p class="text-muted mb-3">분반신청 페이지에서 원하는 세션을 신청하세요.</p>
+      <a href="registration.html" class="btn btn-primary btn-lg">
+        <i class="fas fa-pen-to-square"></i> 분반 신청하기
+      </a>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🐴 2026 GS Field Forum</div>
+          <p>붉은 열정으로 나를 RedeXign하다<br>2026년 5월 28일(목) ~ 29일(금)<br>용인 엘리시안러닝센터</p>
+        </div>
+        <div class="footer-col">
+          <h5>바로가기</h5>
+          <ul>
+            <li><a href="about.html">행사 소개</a></li>
+            <li><a href="schedule.html">프로그램 일정</a></li>
+            <li><a href="registration.html">분반 신청</a></li>
+            <li><a href="survey.html">만족도 조사</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>문의</h5>
+          <ul>
+            <li>포럼 운영사무국</li>
+            <li>forum2025@company.com</li>
+            <li>02-1234-5678</li>
+            <li>평일 09:00 ~ 18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GS Field Forum 운영사무국. All rights reserved.</span>
+        <span><a href="admin.html" style="opacity:0.5">관리자 로그인</a></span>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container"></div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const TYPE_LABELS = { keynote: '기조연설', session: '세션', workshop: '워크숍', panel: '패널토론', networking: '네트워킹' };
+    const TYPE_ICONS  = { keynote: '🎤', session: '📊', workshop: '🛠️', panel: '👥', networking: '🤝' };
+
+    // ---- 일반 프로그램 카드 ----
+    function buildProgCard(prog) {
+      const speakerBlock = prog.speaker_name ? `
+        <div class="detail-section">
+          <h4>연사 소개</h4>
+          <div class="speaker-card">
+            <div class="speaker-avatar">${prog.speaker_image
+              ? `<img src="${prog.speaker_image}" alt="${prog.speaker_name}">`
+              : prog.speaker_name.charAt(0)}</div>
+            <div class="speaker-info">
+              <div class="name">${prog.speaker_name}</div>
+              <div class="title">${prog.speaker_title || ''}</div>
+              ${prog.speaker_bio ? `<div class="bio">${prog.speaker_bio}</div>` : ''}
+            </div>
+          </div>
+        </div>` : '';
+      const surveyBlock = prog.is_survey_open ? `
+        <div class="detail-section">
+          <a href="survey.html?prog_id=${prog.id}" class="survey-badge">
+            <i class="fas fa-star"></i> 만족도 조사 참여하기
+          </a>
+        </div>` : '';
+
+      return `
+        <div class="prog-block">
+          <div class="prog-time-col">
+            <div class="t-start">${prog.start_time}</div>
+            <div class="t-end">~ ${prog.end_time}</div>
+          </div>
+          <div class="prog-line-col">
+            <div class="prog-dot"></div>
+            <div class="prog-connector"></div>
+          </div>
+          <div style="flex:1;margin-bottom:4px">
+            <div class="timeline-card" onclick="toggleDetail(this)">
+              <div class="timeline-card-header">
+                <div class="type-icon type-${prog.program_type || 'session'}">${TYPE_ICONS[prog.program_type] || '📌'}</div>
+                <div class="timeline-card-info">
+                  <div class="prog-type ${prog.program_type || 'session'}">${TYPE_LABELS[prog.program_type] || '프로그램'}</div>
+                  <h3>${prog.title}</h3>
+                  <div class="meta">
+                    <span><i class="fas fa-clock"></i> ${prog.start_time} ~ ${prog.end_time}</span>
+                    ${prog.location ? `<span><i class="fas fa-map-marker-alt"></i> ${prog.location}</span>` : ''}
+                    ${prog.speaker_name ? `<span><i class="fas fa-user"></i> ${prog.speaker_name}</span>` : ''}
+                  </div>
+                </div>
+                <div style="padding-top:14px">
+                  ${prog.is_survey_open ? '<span class="badge badge-accent" style="font-size:0.7rem">설문 진행중</span>' : ''}
+                </div>
+              </div>
+              <div class="timeline-expand"><i class="fas fa-chevron-down"></i> 상세 정보 보기</div>
+              <div class="detail-panel">
+                ${prog.description ? `<div class="detail-section"><h4>프로그램 소개</h4><p>${prog.description}</p></div>` : ''}
+                ${speakerBlock}
+                ${surveyBlock}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ---- 병렬 분반 그룹 블록 ----
+    function buildParallelBlock(timeSlot, sessions) {
+      const sessionCards = sessions.map(s => `
+        <div class="parallel-session-card" onclick="openSessionDetail('${s.id}')">
+          <div class="parallel-session-header">
+            <div class="session-tag">${s.name.split(':')[0]}</div>
+            <h4>${s.name.includes(':') ? s.name.split(':').slice(1).join(':').trim() : s.name}</h4>
+          </div>
+          <div class="parallel-session-body">
+            <div class="ps-meta"><i class="fas fa-map-marker-alt"></i> ${s.location || '-'}</div>
+            <div class="ps-meta"><i class="fas fa-users"></i> 정원 ${s.capacity}명 · ${s.capacity - s.current_count}석 남음</div>
+            ${s.description ? `<div class="ps-desc">${s.description.substring(0,80)}${s.description.length>80?'...':''}</div>` : ''}
+            ${s.speaker_name ? `
+              <div class="ps-speaker">
+                <div class="ps-avatar">${s.speaker_name.charAt(0)}</div>
+                <div class="ps-speaker-info">
+                  <div class="sp-name">${s.speaker_name}</div>
+                  <div class="sp-title">${s.speaker_title || ''}</div>
+                </div>
+              </div>` : ''}
+            <a href="registration.html" class="register-hint">
+              <i class="fas fa-pen-to-square"></i> 신청하기
+            </a>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="prog-block">
+          <div class="prog-time-col">
+            <div class="t-start">${timeSlot.start}</div>
+            <div class="t-end">~ ${timeSlot.end}</div>
+          </div>
+          <div class="prog-line-col">
+            <div class="prog-dot accent"></div>
+            <div class="prog-connector"></div>
+          </div>
+          <div class="parallel-group">
+            <div class="parallel-label">
+              <i class="fas fa-code-branch"></i> 동시 진행 분반 (${sessions.length}개 중 택 1)
+            </div>
+            <div class="parallel-cards-grid">
+              ${sessionCards}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function toggleDetail(card) {
+      const panel = card.querySelector('.detail-panel');
+      const expandBtn = card.querySelector('.timeline-expand');
+      const isOpen = panel.classList.toggle('open');
+      expandBtn.innerHTML = isOpen
+        ? '<i class="fas fa-chevron-up"></i> 접기'
+        : '<i class="fas fa-chevron-down"></i> 상세 정보 보기';
+    }
+
+    function openSessionDetail(sessionId) {
+      // 분반 신청 페이지로 이동
+      window.location.href = `registration.html?session_id=${sessionId}`;
+    }
+
+    function filterDay(day, btn) {
+      document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d1 = document.getElementById('section-day1');
+      const d2 = document.getElementById('section-day2');
+      if (day === 'all') {
+        d1.style.display = '';
+        d2.style.display = '';
+      } else if (day === 'day1') {
+        d1.style.display = '';
+        d2.style.display = 'none';
+      } else {
+        d1.style.display = 'none';
+        d2.style.display = '';
+      }
+    }
+
+    async function loadSchedule() {
+      try {
+        const [programs, sessions] = await Promise.all([
+          API.getAll('programs', { sort: 'order_num' }),
+          API.getAll('sessions')
+        ]);
+
+        const day1Progs = programs.filter(p => p.date === '2026-05-28').sort((a,b) => a.start_time.localeCompare(b.start_time));
+        const day2Progs = programs.filter(p => p.date === '2026-05-29').sort((a,b) => a.start_time.localeCompare(b.start_time));
+
+        // Day1 분반 그룹: 프로그램6(16:30~18:00)만 분반 3개
+        const sessions6 = sessions.filter(s => s.date === '2026-05-28' && s.start_time === '16:30');
+
+        renderDayTimeline('timeline-day1', day1Progs, sessions6);
+        renderDayTimeline('timeline-day2', day2Progs, []);
+
+      } catch(e) {
+        console.error(e);
+        document.getElementById('timeline-day1').innerHTML = '<p class="text-muted">불러오지 못했습니다.</p>';
+        document.getElementById('timeline-day2').innerHTML = '<p class="text-muted">불러오지 못했습니다.</p>';
+      }
+    }
+
+    function renderDayTimeline(containerId, programs, sessions6) {
+      const container = document.getElementById(containerId);
+      let html = '';
+
+      // 16:30 프로그램6은 분반 그룹으로 대체
+      const parallelTime = '16:30';
+      let parallelRendered = false;
+
+      for (const prog of programs) {
+        if (prog.start_time === parallelTime && sessions6 && sessions6.length > 0) {
+          if (!parallelRendered) {
+            html += buildParallelBlock({ start: '16:30', end: '18:00' }, sessions6);
+            parallelRendered = true;
+          }
+          // 분반화된 시간대의 원래 프로그램 카드는 숨김
+        } else {
+          html += buildProgCard(prog);
+        }
+      }
+
+      container.innerHTML = html || '<p class="text-muted" style="padding:20px">일정이 없습니다.</p>';
+    }
+
+    loadSchedule();
+  </script>
+</body>
+</html>

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>분반 신청 | 2026 GS Field Forum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---- 인증 박스 ---- */
+    .auth-section {
+      background: var(--gray-100);
+      padding: 80px 0;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center;
+    }
+    .auth-box {
+      background: white;
+      border-radius: 20px;
+      padding: 48px;
+      max-width: 480px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-box .auth-icon { font-size: 2.5rem; text-align: center; margin-bottom: 16px; }
+    .auth-box h2 { text-align: center; font-size: 1.375rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 8px; }
+    .auth-box .auth-desc { text-align: center; font-size: 0.9rem; color: var(--gray-500); margin-bottom: 32px; }
+    .auth-box .sample-hint {
+      background: var(--gray-100);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.8125rem;
+      color: var(--gray-600);
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }
+    .auth-box .sample-hint strong { color: var(--primary); }
+
+    /* 비대상자 안내 박스 */
+    .not-eligible-box {
+      background: #fff5f5;
+      border: 1.5px solid #ffc0c0;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .not-eligible-box .ne-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .not-eligible-box h3 { font-size: 1.125rem; font-weight: 800; color: var(--danger); margin-bottom: 8px; }
+    .not-eligible-box p { font-size: 0.9rem; color: var(--gray-600); line-height: 1.7; margin-bottom: 20px; }
+
+    /* ---- 사용자 정보 배너 ---- */
+    .user-banner {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 20px 24px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .user-banner .user-info { display: flex; align-items: center; gap: 16px; }
+    .user-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .user-banner .user-name { font-size: 1.1rem; font-weight: 700; }
+    .user-banner .user-dept { font-size: 0.875rem; opacity: 0.8; }
+    .user-banner .user-badge {
+      background: rgba(200,146,42,0.3);
+      border: 1px solid rgba(200,146,42,0.5);
+      color: #ffd700;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .logout-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ---- 내 신청 현황 ---- */
+    .my-reg-box {
+      background: var(--gray-100);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+      border-left: 4px solid var(--primary);
+    }
+    .my-reg-title { font-size: 0.875rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+    .my-reg-item {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .my-reg-item:last-child { margin-bottom: 0; }
+    .my-reg-info .session-name { font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+    .my-reg-info .session-meta { font-size: 0.8125rem; color: var(--gray-500); }
+
+    /* ---- 시간대 그룹 헤더 ---- */
+    .time-group-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 32px 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .time-group-header:first-child { margin-top: 0; }
+    .time-badge {
+      background: var(--primary);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .time-badge.accent { background: var(--accent); }
+    .time-group-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 2px;
+    }
+    .time-group-info p { font-size: 0.8125rem; color: var(--gray-500); }
+    .parallel-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(200,146,42,0.12);
+      color: #b5840c;
+      border: 1px solid rgba(200,146,42,0.3);
+      border-radius: 100px;
+      padding: 3px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    /* ---- 분반 카드 그리드 ---- */
+    .sessions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .sessions-header h2 { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 6px 16px;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-300);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: white;
+      color: var(--gray-600);
+      transition: all 0.2s;
+    }
+    .filter-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* 그리드 - 분반 3개면 3열, 나머지 2열 */
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .sessions-grid.col-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .session-card {
+      background: white;
+      border-radius: 16px;
+      border: 2px solid var(--gray-200);
+      overflow: hidden;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .session-card:hover { box-shadow: var(--shadow-md); }
+    .session-card.selected { border-color: var(--primary); }
+    .session-card.closed { opacity: 0.7; }
+    .session-card-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: white;
+      padding: 18px 20px;
+      position: relative;
+    }
+    .session-card-header.parallel-header {
+      background: linear-gradient(135deg, #7a5800, #c8921a);
+    }
+    .session-name { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .session-date { font-size: 0.8125rem; opacity: 0.8; }
+    /* 배지: 헤더 아래 별도 영역 */
+    .session-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 20px 8px;
+      background: rgba(0,0,0,0.04);
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      min-height: 30px;
+    }
+    .session-time-label {
+      font-size: 0.75rem;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+    /* 분반 하단 우측 좌석 안내 행 */
+    .session-seat-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .session-closed-badge {
+      background: var(--danger);
+      color: white;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .session-open-badge {
+      background: var(--success);
+      color: white;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .session-body { padding: 16px 20px; }
+    .session-desc { font-size: 0.875rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 12px; }
+    .session-speaker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--gray-100);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .session-speaker .sp-name { font-weight: 700; font-size: 0.875rem; }
+    .session-speaker .sp-title { font-size: 0.75rem; color: var(--gray-500); }
+    .session-capacity { margin-bottom: 12px; }
+    .capacity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .capacity-text { font-size: 0.875rem; color: var(--gray-600); }
+    .capacity-nums { font-size: 0.875rem; font-weight: 700; }
+    .capacity-nums .current { color: var(--primary); }
+    .capacity-nums .total { color: var(--gray-400); }
+    .session-meta-row {
+      display: flex;
+      gap: 12px;
+      font-size: 0.8125rem;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .session-meta-row span { display: flex; align-items: center; gap: 4px; }
+    .session-actions { display: flex; gap: 8px; }
+    .already-registered {
+      width: 100%;
+      padding: 10px;
+      text-align: center;
+      background: rgba(26,58,110,0.08);
+      color: var(--primary);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .cancel-btn {
+      padding: 8px 14px;
+      background: white;
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .cancel-btn:hover { background: var(--danger); color: white; }
+
+    /* 마감된 그룹 */
+    .group-closed-notice {
+      background: var(--gray-100);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 900px) {
+      .sessions-grid.col-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .sessions-grid,
+      .sessions-grid.col-3 { grid-template-columns: 1fr; }
+      .auth-box { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 네비게이션 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-box">2026 GS Field Forum</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html">행사 소개</a></li>
+        <li><a href="schedule.html">프로그램 일정</a></li>
+        <li><a href="registration.html" class="active">분반 신청</a></li>
+        <li><a href="survey.html">만족도 조사</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="this.closest('.navbar').querySelector('.nav-menu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 페이지 히어로 -->
+  <div class="page-hero">
+    <div class="container page-hero-content">
+      <div class="breadcrumb">
+        <a href="index.html">홈</a><span>/</span><span>분반 신청</span>
+      </div>
+      <h1>분반 신청</h1>
+      <p>사번과 이름으로 대상자를 확인하고 원하는 분반을 신청하세요.</p>
+    </div>
+  </div>
+
+  <!-- ===== 인증 섹션 ===== -->
+  <div id="auth-section" class="auth-section">
+    <div class="container">
+      <div class="auth-box">
+        <div class="auth-icon">🔐</div>
+        <h2>대상자 확인</h2>
+        <p class="auth-desc">분반 신청을 위해 사번과 이름을 입력해 주세요.<br><strong style="color:var(--danger)">등록된 대상자만 신청 가능합니다.</strong></p>
+        <div class="sample-hint">
+          💡 <strong>입력 예시</strong><br>
+          사번: <strong>12345</strong> &nbsp;/&nbsp; 이름: <strong>홍길동</strong>
+        </div>
+        <div class="form-group">
+          <label class="form-label">사번 <span class="required">*</span></label>
+          <input type="text" id="auth-empid" class="form-control" placeholder="사번을 입력하세요" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">이름 <span class="required">*</span></label>
+          <input type="text" id="auth-name" class="form-control" placeholder="이름을 입력하세요" autocomplete="off">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="verifyParticipant()" id="verify-btn">
+          <i class="fas fa-search"></i> 대상자 확인
+        </button>
+        <p class="text-center text-xs text-muted mt-2">입력하신 정보는 신청 확인 용도로만 사용됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 비대상자 안내 섹션 ===== -->
+  <div id="not-eligible-section" class="auth-section hidden">
+    <div class="container">
+      <div class="not-eligible-box">
+        <div class="ne-icon">🚫</div>
+        <h3>신청 대상자가 아닙니다</h3>
+        <p>입력하신 사번 또는 이름이 대상자 명단에 없습니다.<br>문의사항은 포럼 운영사무국으로 연락해 주세요.<br><br>
+          <strong>📧 forum2025@company.com</strong><br>
+          <strong>📞 02-1234-5678</strong>
+        </p>
+        <button class="btn btn-outline-primary" onclick="resetAuth()">
+          <i class="fas fa-redo"></i> 다시 확인하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 신청 섹션 (인증 후) ===== -->
+  <section id="reg-section" class="section hidden">
+    <div class="container">
+      <!-- 사용자 배너 -->
+      <div class="user-banner">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">K</div>
+          <div>
+            <div class="user-name" id="user-name">이름</div>
+            <div class="user-dept" id="user-dept">부서</div>
+          </div>
+          <span class="user-badge">✅ 신청 대상자</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> 로그아웃
+        </button>
+      </div>
+
+      <!-- 내 신청 현황 -->
+      <div class="my-reg-box" id="my-reg-box" style="display:none">
+        <div class="my-reg-title">📋 내 신청 현황</div>
+        <div id="my-reg-content"></div>
+      </div>
+
+      <!-- 분반 헤더 -->
+      <div class="sessions-header">
+        <h2>분반 선택</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterSessions('all', this)">전체</button>
+          <button class="filter-tab" onclick="filterSessions('2026-05-28', this)">Day 1 (5/28)</button>
+          <button class="filter-tab" onclick="filterSessions('2026-05-29', this)">Day 2 (5/29)</button>
+          <button class="filter-tab" onclick="filterSessions('open', this)">신청 가능만</button>
+        </div>
+      </div>
+
+      <div id="sessions-loading" class="text-center" style="padding:60px">
+        <div class="spinner"></div>
+        <p class="text-muted mt-2">분반 정보를 불러오는 중...</p>
+      </div>
+      <div id="sessions-container"></div>
+    </div>
+  </section>
+
+  <!-- 신청 마감 안내 -->
+  <div id="reg-closed-section" class="hidden">
+    <div class="container" style="padding:60px 24px;text-align:center">
+      <div class="empty-state">
+        <div class="empty-icon">🔒</div>
+        <h3>분반 신청이 마감되었습니다.</h3>
+        <p>신청 기간이 종료되었습니다. 문의사항은 운영사무국으로 연락해 주세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🐴 2026 GS Field Forum</div>
+          <p>붉은 열정으로 나를 RedeXign하다</p>
+        </div>
+        <div class="footer-col">
+          <h5>바로가기</h5>
+          <ul>
+            <li><a href="about.html">행사 소개</a></li>
+            <li><a href="schedule.html">프로그램 일정</a></li>
+            <li><a href="registration.html">분반 신청</a></li>
+            <li><a href="survey.html">만족도 조사</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>문의</h5>
+          <ul>
+            <li>forum2025@company.com</li>
+            <li>02-1234-5678</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GS Field Forum 운영사무국. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container"></div>
+
+  <script src="js/common.js"></script>
+  <script>
+    let currentUser = null;
+    let allSessions = [];
+    let myRegistrations = [];
+    let allowCancel = true;
+    let registrationOpen = true;
+    let currentFilter = 'all';
+
+    // 엔터키
+    ['auth-empid', 'auth-name'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') verifyParticipant();
+      });
+    });
+
+    async function checkRegistrationStatus() {
+      try {
+        const settings = await getAllSettings();
+        registrationOpen = settings.registration_open !== 'false';
+        allowCancel = settings.allow_cancel !== 'false';
+        if (!registrationOpen) {
+          document.getElementById('auth-section').classList.add('hidden');
+          document.getElementById('reg-closed-section').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    async function verifyParticipant() {
+      const empId = document.getElementById('auth-empid').value.trim();
+      const name  = document.getElementById('auth-name').value.trim();
+      if (!empId || !name) {
+        showToast('사번과 이름을 모두 입력해 주세요.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('verify-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner spinner-sm"></div> 확인 중...';
+      try {
+        const participants = await API.getAll('participants');
+        const match = participants.find(p => p.emp_id === empId && p.name === name && p.is_active !== false);
+
+        if (!match) {
+          // ★ 비대상자 → 전용 안내 화면 표시
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-search"></i> 대상자 확인';
+          document.getElementById('auth-section').classList.add('hidden');
+          document.getElementById('not-eligible-section').classList.remove('hidden');
+          return;
+        }
+
+        currentUser = match;
+        Session.set('reg_user', match);
+        showRegSection();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search"></i> 대상자 확인';
+      } catch (e) {
+        showToast('확인 중 오류가 발생했습니다.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search"></i> 대상자 확인';
+      }
+    }
+
+    function resetAuth() {
+      document.getElementById('not-eligible-section').classList.add('hidden');
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('auth-empid').value = '';
+      document.getElementById('auth-name').value = '';
+    }
+
+    function showRegSection() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('not-eligible-section').classList.add('hidden');
+      document.getElementById('reg-section').classList.remove('hidden');
+      document.getElementById('user-name').textContent = `${currentUser.name} 님`;
+      document.getElementById('user-dept').textContent = currentUser.department || '';
+      document.getElementById('user-avatar').textContent = currentUser.name.charAt(0);
+      loadSessionsAndRegistrations();
+    }
+
+    function logout() {
+      currentUser = null;
+      Session.remove('reg_user');
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('reg-section').classList.add('hidden');
+      document.getElementById('not-eligible-section').classList.add('hidden');
+      document.getElementById('auth-empid').value = '';
+      document.getElementById('auth-name').value = '';
+      const btn = document.getElementById('verify-btn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-search"></i> 대상자 확인';
+    }
+
+    async function loadSessionsAndRegistrations() {
+      document.getElementById('sessions-loading').classList.remove('hidden');
+      document.getElementById('sessions-container').innerHTML = '';
+      try {
+        const [sessionsData, regsData] = await Promise.all([
+          API.getAll('sessions'),
+          API.getAll('registrations')
+        ]);
+        allSessions = sessionsData;
+        myRegistrations = regsData.filter(r => r.emp_id === currentUser.emp_id && r.status === 'confirmed');
+        renderMyRegistrations();
+        renderGroupedSessions(currentFilter);
+        document.getElementById('sessions-loading').classList.add('hidden');
+      } catch (e) {
+        showToast('분반 정보를 불러오지 못했습니다.', 'error');
+        document.getElementById('sessions-loading').classList.add('hidden');
+      }
+    }
+
+    function renderMyRegistrations() {
+      const box = document.getElementById('my-reg-box');
+      const content = document.getElementById('my-reg-content');
+      if (!myRegistrations.length) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      content.innerHTML = myRegistrations.map(r => `
+        <div class="my-reg-item">
+          <div class="my-reg-info">
+            <div class="session-name">✅ ${r.session_name}</div>
+            <div class="session-meta text-xs text-muted">신청일: ${formatDateTime(r.created_at)}</div>
+          </div>
+          ${allowCancel ? `<button class="cancel-btn" onclick="cancelRegistration('${r.id}', '${r.session_name.replace(/'/g,"\\'")}')"><i class="fas fa-times"></i> 취소</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ---- 분반 시간대 그룹으로 렌더링 ----
+    function renderGroupedSessions(filter) {
+      let sessions = allSessions;
+      if (filter === '2026-05-28') sessions = allSessions.filter(s => s.date === '2026-05-28');
+      else if (filter === '2026-05-29') sessions = allSessions.filter(s => s.date === '2026-05-29');
+      else if (filter === 'open') sessions = allSessions.filter(s => !s.is_closed && s.current_count < s.capacity);
+
+      const container = document.getElementById('sessions-container');
+      if (!sessions.length) {
+        container.innerHTML = `<div class="empty-state" style="padding:60px 0">
+          <div class="empty-icon">📋</div>
+          <h3>해당 조건의 분반이 없습니다.</h3>
+        </div>`;
+        return;
+      }
+
+      // 시간대별 그룹핑
+      const groups = {};
+      sessions.forEach(s => {
+        const key = `${s.date}__${s.start_time}__${s.end_time}`;
+        if (!groups[key]) groups[key] = { date: s.date, start: s.start_time, end: s.end_time, sessions: [] };
+        groups[key].sessions.push(s);
+      });
+      // 각 그룹 내 분반을 name 기준 오름차순 정렬
+      Object.values(groups).forEach(g => {
+        g.sessions.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      });
+
+      // 날짜, 시작시간 순 정렬
+      const sortedGroups = Object.values(groups).sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.start.localeCompare(b.start);
+      });
+
+      let html = '';
+      let prevDate = null;
+
+      sortedGroups.forEach(group => {
+        // Day 구분 헤더
+        if (group.date !== prevDate) {
+          const dayNum = group.date === '2026-05-28' ? 1 : 2;
+          const dayLabel = group.date === '2026-05-28' ? '5월 28일 (목)' : '5월 29일 (금)';
+          html += `
+            <div style="display:flex;align-items:center;gap:16px;margin:${prevDate ? '48px' : '0'} 0 16px;padding-bottom:12px;border-bottom:2px solid ${dayNum===1 ? 'var(--primary)' : 'var(--accent)'}">
+              <div style="background:${dayNum===1 ? 'var(--primary)' : 'var(--accent)'};color:white;border-radius:10px;padding:6px 18px;font-weight:800">Day ${dayNum}</div>
+              <div class="font-bold" style="color:var(--primary-dark)">${dayLabel}</div>
+            </div>`;
+          prevDate = group.date;
+        }
+
+        const isParallel = group.sessions.length > 1;
+        const colClass = group.sessions.length === 3 ? 'col-3' : '';
+
+        html += `
+          <div class="time-group-header">
+            <span class="time-badge ${isParallel ? 'accent' : ''}">${group.start} ~ ${group.end}</span>
+            <div class="time-group-info">
+              <h3>${isParallel ? '동시 진행 분반' : '분반 세션'}
+                ${isParallel ? `<span class="parallel-notice"><i class="fas fa-code-branch"></i> ${group.sessions.length}개 중 1개 선택</span>` : ''}
+              </h3>
+              <p>${isParallel ? '아래 분반 중 하나를 선택하여 신청하세요.' : '해당 시간대 분반을 신청하세요.'}</p>
+            </div>
+          </div>
+          <div class="sessions-grid ${colClass}" style="margin-bottom:8px">
+            ${group.sessions.map(s => buildSessionCard(s, isParallel)).join('')}
+          </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function buildSessionCard(s, isParallel = false) {
+      const isClosed = s.is_closed || s.current_count >= s.capacity;
+      const pct = Math.min(100, Math.round((s.current_count / s.capacity) * 100));
+      const remaining = Math.max(0, s.capacity - s.current_count);
+      const isMyReg = myRegistrations.find(r => r.session_id === s.id);
+      const progressColor = pct >= 90 ? 'danger' : pct >= 70 ? 'warning' : 'success';
+
+      return `
+        <div class="session-card ${isMyReg ? 'selected' : ''} ${isClosed && !isMyReg ? 'closed' : ''}">
+          <div class="session-card-header ${isParallel ? 'parallel-header' : ''}">
+            <div class="session-name">${s.name}</div>
+          </div>
+          <div class="session-status-row">
+            <span class="session-time-label"><i class="fas fa-clock"></i> ${s.start_time} ~ ${s.end_time} &middot; ${s.date === '2026-05-28' ? 'Day 1' : 'Day 2'}</span>
+            ${isMyReg ? '<span class="session-open-badge">✅ 신청완료</span>' : ''}
+          </div>
+          <div class="session-body">
+            ${s.description ? `<p class="session-desc">${s.description.substring(0,100)}${s.description.length>100?'...':''}</p>` : ''}
+            ${s.speaker_name ? `
+              <div class="session-speaker">
+                <div class="mini-avatar">${s.speaker_name.charAt(0)}</div>
+                <div>
+                  <div class="sp-name">${s.speaker_name}</div>
+                  <div class="sp-title">${s.speaker_title || ''}</div>
+                </div>
+              </div>` : ''}
+            <div class="session-meta-row">
+              <span><i class="fas fa-map-marker-alt"></i> ${s.location || '-'}</span>
+              <span><i class="fas fa-users"></i> 정원 ${s.capacity}명</span>
+            </div>
+            <div class="session-capacity">
+              <div class="capacity-row">
+                <span class="capacity-text">신청 현황</span>
+                <span class="capacity-nums"><span class="current">${s.current_count}</span><span class="total"> / ${s.capacity}명</span></span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar ${progressColor}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <!-- 좌석 상태 배지: 하단 우측 -->
+            <div class="session-seat-row">
+              ${isClosed && !isMyReg
+                ? '<span class="session-closed-badge" style="position:static;font-size:0.75rem;padding:4px 12px">마감</span>'
+                : !isMyReg
+                  ? `<span class="session-open-badge" style="position:static;font-size:0.75rem;padding:4px 12px">${remaining}석 남음</span>`
+                  : ''}
+            </div>
+            <div class="session-actions">
+              ${isMyReg
+                ? `<div class="already-registered"><i class="fas fa-check-circle"></i> 신청 완료</div>
+                   ${allowCancel ? `<button class="cancel-btn" onclick="cancelRegistration('${isMyReg.id}','${s.name.replace(/'/g,"\\'")}')"><i class="fas fa-times"></i></button>` : ''}`
+                : isClosed
+                  ? `<button class="btn btn-gray btn-block" disabled><i class="fas fa-lock"></i> 정원 마감</button>`
+                  : `<button class="btn btn-primary btn-block" onclick="applySession('${s.id}','${s.name.replace(/'/g,"\\'")}')"><i class="fas fa-pen-to-square"></i> 신청하기</button>`
+              }
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function filterSessions(filter, btn) {
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = filter;
+      renderGroupedSessions(filter);
+    }
+
+    async function applySession(sessionId, sessionName) {
+      if (myRegistrations.find(r => r.session_id === sessionId)) {
+        showToast('이미 해당 분반을 신청하셨습니다.', 'warning');
+        return;
+      }
+
+      // 동일 시간대 중복 체크
+      const targetSession = allSessions.find(s => s.id === sessionId);
+      if (targetSession) {
+        const sameTimeReg = myRegistrations.find(r => {
+          const regSession = allSessions.find(s => s.id === r.session_id);
+          return regSession && regSession.date === targetSession.date &&
+                 regSession.start_time === targetSession.start_time;
+        });
+        if (sameTimeReg) {
+          showToast('같은 시간대에 이미 신청하신 분반이 있습니다.', 'warning');
+          return;
+        }
+      }
+
+      createModal('분반 신청 확인',
+        `<p style="font-size:1rem;line-height:1.7"><strong>${sessionName}</strong>에 신청하시겠습니까?</p>
+         <p class="text-sm text-muted mt-2">신청 후 취소 가능합니다 (관리자 설정에 따라 변경될 수 있습니다).</p>`,
+        {
+          confirmText: '신청하기',
+          cancelText: '취소',
+          onConfirm: async () => {
+            try {
+              showLoading('신청 중...');
+              const session = allSessions.find(s => s.id === sessionId);
+              if (!session) throw new Error('분반을 찾을 수 없습니다.');
+              if (session.is_closed || session.current_count >= session.capacity) {
+                throw new Error('정원이 마감되었습니다.');
+              }
+              await API.post('registrations', {
+                emp_id: currentUser.emp_id,
+                participant_name: currentUser.name,
+                department: currentUser.department || '',
+                session_id: sessionId,
+                session_name: sessionName,
+                status: 'confirmed'
+              });
+              await API.patch('sessions', sessionId, { current_count: session.current_count + 1 });
+              hideLoading();
+              showToast(`${sessionName} 신청이 완료되었습니다! 🎉`, 'success', 5000);
+              await loadSessionsAndRegistrations();
+            } catch (e) {
+              hideLoading();
+              showToast(e.message || '신청 중 오류가 발생했습니다.', 'error');
+            }
+          }
+        }
+      );
+    }
+
+    async function cancelRegistration(regId, sessionName) {
+      if (!allowCancel) { showToast('현재 취소 기능이 비활성화되어 있습니다.', 'warning'); return; }
+      createModal('신청 취소',
+        `<p><strong>${sessionName}</strong> 신청을 취소하시겠습니까?</p>`,
+        {
+          confirmText: '취소하기',
+          cancelText: '돌아가기',
+          onConfirm: async () => {
+            try {
+              showLoading('취소 중...');
+              const reg = myRegistrations.find(r => r.id === regId);
+              await API.patch('registrations', regId, { status: 'cancelled' });
+              if (reg) {
+                const session = allSessions.find(s => s.id === reg.session_id);
+                if (session) {
+                  await API.patch('sessions', reg.session_id, { current_count: Math.max(0, session.current_count - 1) });
+                }
+              }
+              hideLoading();
+              showToast('신청이 취소되었습니다.', 'info');
+              await loadSessionsAndRegistrations();
+            } catch (e) {
+              hideLoading();
+              showToast('취소 중 오류가 발생했습니다.', 'error');
+            }
+          }
+        }
+      );
+    }
+
+    async function init() {
+      await checkRegistrationStatus();
+      if (!registrationOpen) return;
+      const saved = Session.get('reg_user');
+      if (saved) {
+        // 세션 복원 시 DB에서 재확인
+        try {
+          const participants = await API.getAll('participants');
+          const match = participants.find(p => p.emp_id === saved.emp_id && p.name === saved.name && p.is_active !== false);
+          if (match) {
+            currentUser = match;
+            showRegSection();
+          } else {
+            Session.remove('reg_user');
+          }
+        } catch(e) {
+          currentUser = saved;
+          showRegSection();
+        }
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

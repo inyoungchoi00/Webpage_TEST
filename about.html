@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>행사 소개 | 2026 GS Field Forum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---- 행사 소개 페이지 ---- */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .intro-text h2 {
+      font-size: 1.875rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .intro-text p {
+      font-size: 1rem;
+      color: var(--gray-600);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .intro-visual {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      border-radius: 20px;
+      padding: 48px 40px;
+      color: white;
+    }
+    .intro-visual .num-list { display: flex; flex-direction: column; gap: 20px; }
+    .intro-num-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .intro-num {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .intro-num-content h4 { font-weight: 700; margin-bottom: 4px; }
+    .intro-num-content p { font-size: 0.875rem; opacity: 0.8; }
+
+    /* ---- 행사 개요 텍스트 박스 ---- */
+    .event-overview-box {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      border-radius: 20px;
+      padding: 40px 48px;
+      color: white;
+      margin-bottom: 0;
+    }
+    .event-overview-box h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .event-overview-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .event-overview-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .event-overview-item .eoi-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+    .event-overview-item .eoi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+    .event-overview-item .eoi-value {
+      font-size: 0.975rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* ---- 인사말 ---- */
+    .greeting-section { background: var(--gray-100); }
+    .greeting-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .greeting-card::before {
+      content: '"';
+      position: absolute;
+      top: 24px;
+      left: 40px;
+      font-size: 5rem;
+      color: var(--primary);
+      opacity: 0.1;
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+    .greeting-text {
+      font-size: 1rem;
+      line-height: 2;
+      color: var(--gray-700);
+      margin-bottom: 32px;
+      white-space: pre-line;
+    }
+    .greeting-sign {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-top: 1px solid var(--gray-200);
+      padding-top: 24px;
+    }
+    .sign-avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .sign-info .name { font-size: 1.125rem; font-weight: 800; color: var(--primary-dark); }
+    .sign-info .title { font-size: 0.875rem; color: var(--gray-500); }
+
+    /* ---- 행사장 안내 ---- */
+    .venue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .venue-map {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      aspect-ratio: 4/3;
+      background: var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .venue-info-card {
+      background: var(--gray-100);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .venue-info-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .venue-info-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .venue-info-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .venue-info-text h5 { font-size: 0.875rem; font-weight: 700; color: var(--gray-700); margin-bottom: 4px; }
+    .venue-info-text p { font-size: 0.9rem; color: var(--gray-600); line-height: 1.6; white-space: pre-line; }
+
+    /* ---- 문의 ---- */
+    .contact-section { background: var(--gray-100); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .contact-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .contact-icon {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: rgba(192,57,43,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 16px;
+    }
+    .contact-card h4 { font-size: 1rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+    .contact-card p { font-size: 0.875rem; color: var(--gray-600); line-height: 1.7; }
+
+    /* About intro RedeXign 강조 */
+    .redexign-accent { color: var(--accent); font-weight: 900; }
+
+    @media (max-width: 900px) {
+      .intro-grid, .venue-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: repeat(2, 1fr); }
+      .event-overview-box { padding: 28px 24px; }
+    }
+    @media (max-width: 600px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      .greeting-card { padding: 28px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 네비게이션 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-box">2026 GS Field Forum</span>
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">홈</a></li>
+        <li><a href="about.html" class="active">행사 소개</a></li>
+        <li><a href="schedule.html">프로그램 일정</a></li>
+        <li><a href="registration.html">분반 신청</a></li>
+        <li><a href="survey.html">만족도 조사</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="this.closest('.navbar').querySelector('.nav-menu').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 페이지 히어로 -->
+  <div class="page-hero">
+    <div class="container page-hero-content">
+      <div class="breadcrumb">
+        <a href="index.html">홈</a>
+        <span>/</span>
+        <span>행사 소개</span>
+      </div>
+      <h1>행사 소개</h1>
+    </div>
+  </div>
+
+  <!-- 행사 개요 + About 행사 (나란히) -->
+  <section class="section" style="background:var(--gray-100)">
+    <div class="container">
+      <div class="intro-grid">
+
+        <!-- 좌: 행사 개요 텍스트 박스 -->
+        <div>
+          <div class="event-overview-box" id="overview-box">
+            <h3><i class="fas fa-fire"></i> 2026 GS Field Forum</h3>
+            <p style="font-size:1.05rem;line-height:1.9;opacity:0.95;margin-bottom:20px">
+              2026 GS Field Forum의 취지와 개요, 장소 안내를 확인하세요.
+            </p>
+            <div class="event-overview-row">
+              <div class="event-overview-item">
+                <div class="eoi-icon"><i class="fas fa-users"></i></div>
+                <div>
+                  <div class="eoi-label">참가 대상</div>
+                  <div class="eoi-value" id="ov-target">본부 시공/공무 구성원</div>
+                </div>
+              </div>
+              <div class="event-overview-item">
+                <div class="eoi-icon"><i class="fas fa-fire"></i></div>
+                <div>
+                  <div class="eoi-label">슬로건</div>
+                  <div class="eoi-value" id="ov-slogan">붉은 열정으로 나를 RedeXign하다</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우: About the Forum -->
+        <div class="intro-text">
+          <span class="section-label">About the Forum</span>
+          <h2 id="about-title">붉은 열정으로 나를 <span class="redexign-accent">RedeXign</span>하다</h2>
+          <div id="about-description">
+            <p>2026 GS Field Forum은 말해(丙午)의 에너지를 시작으로, GS 임직원들이 함께 모여 도약과 성장의 하야를 깊이 나누는 자리입니다.</p>
+            <p>붉은 열정으로 나 자신을 다시 디자인(RedeXign)하고, 조직과 개인이 함께 성장하는 새로운 GS의 모습을 함께 그려보고자 합니다.</p>
+            <p>변화와 도전 속에서 우리가 어떻게 일하고, 배우고, 성장해 나가야 하는지 함께 토론하고 영감을 나눕시다.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 인사말 (다중 지원) -->
+  <section class="section greeting-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Greeting</span>
+        <h2 class="section-title">인사말</h2>
+      </div>
+      <div id="greetings-container">
+        <!-- JS로 다중 인사말 렌더링 -->
+        <div class="text-center" style="padding:40px"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 행사장 안내 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">행사장 안내</h2>
+        <p class="section-desc">행사 장소 및 교통 안내 정보입니다.</p>
+      </div>
+      <div class="venue-grid">
+        <div class="venue-map">
+          <div style="width:100%;height:100%;min-height:360px;background:linear-gradient(135deg,#fde8e4,#f5c4bc);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;gap:16px;">
+            <div style="font-size:3rem">🏕️</div>
+            <p class="font-bold" style="color:var(--primary);font-size:1.1rem">용인 엘리시안러닝센터</p>
+            <p class="text-sm text-muted" style="text-align:center">경기도 용인시 처인구 이동읍 덕성리 243-3</p>
+            <a href="https://www.elysianlc.com/01_company/map.asp" target="_blank" class="btn btn-primary btn-sm">
+              <i class="fas fa-map-marker-alt"></i> 오시는 길 확인
+            </a>
+            <a href="https://map.kakao.com/link/search/엘리시안러닝센터" target="_blank" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-map"></i> 지도에서 보기
+            </a>
+          </div>
+        </div>
+        <div>
+          <div class="venue-info-card" id="venue-info">
+            <div class="venue-info-item">
+              <div class="venue-info-icon"><i class="fas fa-building"></i></div>
+              <div class="venue-info-text">
+                <h5>행사장명</h5>
+                <p>용인 엘리시안러닝센터</p>
+              </div>
+            </div>
+            <div class="venue-info-item">
+              <div class="venue-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div class="venue-info-text">
+                <h5>주소</h5>
+                <p id="venue-address">경기도 용인시 처인구 이동읍 덕성리 243-3</p>
+              </div>
+            </div>
+            <div class="venue-info-item">
+              <div class="venue-info-icon"><i class="fas fa-car"></i></div>
+              <div class="venue-info-text">
+                <h5>교통 안내</h5>
+                <p id="venue-transport">자가용: 서울에서 경부고속도로 여주인터체인지 방향, 덕성인터체인지 연결 / 수원로에서 IC 진입
+셔틀버스: 별도 안내 예정 (행사 운영사무국 문의)
+주차: 엘리시안러닝센터 지정 주차장 이용 가능 (무료)</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <a href="https://www.elysianlc.com/01_company/map.asp" target="_blank" class="btn btn-outline-primary btn-block">
+              <i class="fas fa-directions"></i> 엘리시안러닝센터 오시는 길
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 문의 -->
+  <section class="section contact-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Contact</span>
+        <h2 class="section-title">문의처</h2>
+        <p class="section-desc">궁금하신 사항은 아래 연락처로 문의해 주세요.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon">📧</div>
+          <h4>이메일 문의</h4>
+          <p>운영사무국 이메일<br>평일 09:00 ~ 18:00 내 답변</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <h4>전화 문의</h4>
+          <p>운영사무국 담당자<br>평일 09:00 ~ 18:00</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">🏢</div>
+          <h4>운영 사무국</h4>
+          <p>GS건설 건축주택사업본부<br>현장지원팀</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🐴 2026 GS Field Forum</div>
+          <p>붉은 열정으로 나를 RedeXign하다<br>2026년 5월 28일(목) ~ 29일(금)<br>용인 엘리시안러닝센터</p>
+        </div>
+        <div class="footer-col">
+          <h5>바로가기</h5>
+          <ul>
+            <li><a href="about.html">행사 소개</a></li>
+            <li><a href="schedule.html">프로그램 일정</a></li>
+            <li><a href="registration.html">분반 신청</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>문의</h5>
+          <ul>
+            <li>GS건설 건축주택사업본부</li>
+            <li>현장지원팀</li>
+            <li>평일 09:00 ~ 18:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GS Field Forum 운영사무국. All rights reserved.</span>
+        <span><a href="admin.html" style="opacity:0.5">관리자 로그인</a></span>
+      </div>
+    </div>
+  </footer>
+  <div id="toast-container"></div>
+
+  <script src="js/common.js"></script>
+  <script>
+    // ---- 사이트 설정 / 개요 로드 ----
+    async function loadSettings() {
+      try {
+        const settings = await getAllSettings();
+        if (settings.event_intro) {
+          const desc = document.getElementById('about-description');
+          desc.innerHTML = settings.event_intro.split('\n').map(l => l.trim() ? `<p>${l}</p>` : '').join('');
+        }
+        // 참가 대상 (관리자에서 event_target 키로 수정 가능)
+        if (settings.event_target) {
+          document.getElementById('ov-target').textContent = settings.event_target;
+        }
+        if (settings.venue_address) {
+          document.getElementById('venue-address').textContent = settings.venue_address;
+        }
+        if (settings.venue_transport) {
+          document.getElementById('venue-transport').textContent = settings.venue_transport;
+        }
+        if (settings.slogan) {
+          document.getElementById('ov-slogan').textContent = settings.slogan;
+        }
+      } catch (e) {}
+    }
+
+    // ---- 다중 인사말 로드 ----
+    async function loadGreetings() {
+      const container = document.getElementById('greetings-container');
+      try {
+        const settings = await getAllSettings();
+        // greeting_count 로 몇 명인지 파악, 없으면 1명 기본
+        const count = parseInt(settings.greeting_count || '1');
+        let html = '';
+        for (let i = 1; i <= count; i++) {
+          const suffix = i === 1 ? '' : `_${i}`;
+          const text   = settings[`greeting${suffix}`]   || '';
+          const name   = settings[`greeting_name${suffix}`]  || 'GS 대표 이사';
+          const role   = settings[`greeting_role${suffix}`]  || 'CEO';
+          if (!text) continue;
+          html += `
+            <div class="greeting-card" style="max-width:860px;margin:0 auto ${i < count ? '32px' : '0'}">
+              <p class="greeting-text">${text}</p>
+              <div class="greeting-sign">
+                <div class="sign-avatar">👔</div>
+                <div class="sign-info">
+                  <div class="name">${name}</div>
+                  <div class="title">${role}</div>
+                </div>
+              </div>
+            </div>`;
+        }
+        container.innerHTML = html || '<p class="text-muted text-center" style="padding:32px">등록된 인사말이 없습니다.</p>';
+      } catch (e) {
+        container.innerHTML = '<p class="text-muted text-center" style="padding:32px">불러오지 못했습니다.</p>';
+      }
+    }
+
+    loadSettings();
+    loadGreetings();
+  </script>
+</body>
+</html>
